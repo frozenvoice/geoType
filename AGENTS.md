@@ -8,15 +8,6 @@
 - 코드 수정은 아래의 기존 변경 범위별 로컬 lint·타입 검사·테스트·빌드·핵심 동작 검증을 실제 실행한다. 실패 원인을 분석·수정하고 관련 검사를 재실행한다. 실행 명령과 PASS/FAIL/BLOCKED, 미실행 이유를 정확히 보고하며 미실행 검사를 통과로 기록하지 않는다.
 - 문서·workflow 정책만 변경하면 관련 문서·YAML/정책·diff 검사를 수행하고 앱 빌드·브라우저 검사는 생략할 수 있다. 트리거를 바꾸더라도 기존 job·step·테스트·빌드·패키징·릴리즈 검증을 보존한다.
 
-## Subagent orchestration
-
-- Use subagents for genuinely independent work that benefits from parallelism.
-- Avoid concurrent agents modifying or validating the same files, APIs, or shared build state.
-- Give implementation agents clear, non-overlapping ownership.
-- Let each subagent perform focused verification for its own work; run the final integrated build/test gate once after parallel work converges.
-- Do not repeat the same broad test suite unless new changes, failures, or unresolved concerns justify it.
-- Prefer the configured default subagent model. Escalate only after a focused attempt fails to make meaningful progress or the task clearly requires substantially stronger reasoning.
-
 ## 작업 완료와 로컬 검증
 
 - Node.js 22(22.13.0 이상)와 커밋된 `package-lock.json`을 사용한다. 의존성 설치는 `npm ci`로 한다.
@@ -31,3 +22,9 @@
 - 외부 유료 서비스 호출과 불필요한 새 의존성을 추가하지 않는다.
 
 명령별 범위, 환경 부족 처리와 증거 구분은 [로컬 검증 문서](docs/local-verification.md)를 따른다.
+
+## 작업 범위와 검증
+
+Codex 모델과 추론 강도는 실행 환경의 설정과 역할 파일을 따른다.
+
+지명 판정이나 이동을 바꾸면 같은 도시와 입력으로 UI 언어만 바꾼 경우와 정답 허용 범위만 바꾼 경우를 따로 비교한다. 세션에 고정한 입력 언어와 지도 선택이 의도대로 유지되는지 확인한다.
