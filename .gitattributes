@@ -2,3 +2,6 @@
 # Keep the committed canonical bytes on Windows as well as Linux/macOS.
 public/geodata/**/*.json text eol=lf
 public/geodata/**/*.geojson text eol=lf
+
+# cmd.exe can misparse labels and UTF-8 text in batch files with LF endings.
+*.cmd text eol=crlf
