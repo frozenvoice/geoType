@@ -10,6 +10,12 @@ const COUNTRY_IDS = {
   japan: 'natural-earth:country:JPN',
 };
 
+// The settings start folded each time the menu mounts.
+async function openSettings(page) {
+  await page.locator('.start-settings-summary').click();
+  await expect(page.getByTestId('difficulty-select')).toBeVisible();
+}
+
 async function openMenu(page) {
   await page.goto(testUrl);
   await expect(page.getByTestId('selected-country-name')).toHaveText('출발 지역을 선택하세요', {
@@ -17,6 +23,7 @@ async function openMenu(page) {
   });
   await expect(page.locator('.simple-map')).toHaveAttribute('data-map-provider', 'simple');
   await expect(page.getByTestId('map-debug-status')).toContainText('simple');
+  await openSettings(page);
 }
 
 async function selectCountry(page, search, countryId, expectedName) {
@@ -71,15 +78,16 @@ async function expectVerdict(page, kind) {
 }
 
 async function saveScore(page, nickname) {
-  await page.getByLabel('항해 기록에 이름 남기기').fill(nickname);
+  await page.getByLabel('기록에 남길 이름').fill(nickname);
   await page.getByRole('button', { name: '기록 저장' }).click();
-  await expect(page.getByText('항해 기록이 저장되었습니다.')).toBeVisible();
+  await expect(page.getByText('기록을 저장했습니다.')).toBeVisible();
   await expect(page.locator('.leaderboard-table tbody tr').filter({ hasText: nickname })).toBeVisible();
 }
 
 async function returnToMenu(page) {
   await page.getByRole('button', { name: /메뉴로 돌아가기/ }).click();
   await expect(page.getByTestId('selected-country-name')).toBeVisible({ timeout: 10_000 });
+  await openSettings(page);
 }
 
 async function chooseRadio(scope, label) {
@@ -139,6 +147,7 @@ test('국가와 세계 범위 전환은 지원되지 않는 일본어 설정을 
 
   await page.reload();
   await expect(page.getByTestId('selected-country-name')).toHaveText('출발 지역을 선택하세요', { timeout: 20_000 });
+  await openSettings(page);
   await selectCountry(page, '일본', COUNTRY_IDS.japan, '일본');
   await expect(page.getByRole('radiogroup', { name: '타이핑 언어' }).getByLabel('한국어')).toBeChecked();
   await expect(page.getByLabel('지정된 언어만')).toBeChecked();

@@ -26,7 +26,9 @@ import {
   createHoverLayerSpecifications,
   createNoMatchFeatureFilter,
   createTargetFeatureCollection,
+  COUNTRY_LABEL_FILTER,
   shouldShowTargetLocator,
+  showsPlaceDetail,
   targetOutlineProbe,
   createTargetLabelCollection,
   createTargetLayerSpecifications,
@@ -202,6 +204,7 @@ function eligibleCatalogFeatures(
   selectedFeature: GeoFeature | null,
   zoom: number,
 ): GeoFeature[] {
+  if (!showsPlaceDetail(mode, selectedFeature)) return [];
   if (mode !== 'browse') return features.filter((feature) =>
     feature.featureType !== 'country' && feature.featureType !== 'continent');
   const eligible = filterEligibleFeatures(features, {
@@ -304,11 +307,11 @@ function applyGlobePresentation(map: MapInstance) {
   map.setProjection({ type: 'globe' });
   try {
     map.setSky({
-      'sky-color': '#071a2c',
+      'sky-color': '#d3e2e8',
       'sky-horizon-blend': 0.42,
-      'horizon-color': '#4a7b96',
+      'horizon-color': '#eef5f7',
       'horizon-fog-blend': 0.18,
-      'fog-color': '#06101c',
+      'fog-color': '#d3e2e8',
       'fog-ground-blend': 0.55,
     });
   } catch {
@@ -581,6 +584,9 @@ export function MapLibreRenderer({
         bearing: 0,
         attributionControl: false,
         renderWorldCopies: false,
+        // Hangul and kanji are drawn from this family, not the style's glyphs. The
+        // default falls back to a bitmap font on Korean Windows.
+        localIdeographFontFamily: getComputedStyle(document.documentElement).fontFamily || 'sans-serif',
         ...legacyOverscaling,
         transformRequest: (url: string, resourceType?: maplibregl.ResourceType) => {
           const type = resourceType ?? 'Unknown';
@@ -909,14 +915,17 @@ export function MapLibreRenderer({
         if (!map.getLayer(rule.layerId)) continue;
         const original = originalLabelStateRef.current.get(rule.layerId);
         if (!original) continue;
+        const base = rule.countriesOnly
+          ? combineMapFilters(original.filter, COUNTRY_LABEL_FILTER)
+          : original.filter;
         if (rule.action === 'hide') {
           map.setLayoutProperty(rule.layerId, 'visibility', 'none');
         } else if (rule.action === 'show') {
           map.setLayoutProperty(rule.layerId, 'visibility', original.visibility);
-          map.setFilter(rule.layerId, original.filter as never);
+          map.setFilter(rule.layerId, base as never);
         } else {
           const exclusion = createTargetNameExclusionFilter(rule.targetNames ?? []);
-          map.setFilter(rule.layerId, combineMapFilters(original.filter, exclusion) as never);
+          map.setFilter(rule.layerId, combineMapFilters(base, exclusion) as never);
         }
       }
 

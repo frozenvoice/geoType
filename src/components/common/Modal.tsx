@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 type ModalProps = {
   title: string;
-  eyebrow?: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
@@ -10,7 +9,7 @@ type ModalProps = {
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
-export function Modal({ title, eyebrow, onClose, children, footer }: ModalProps) {
+export function Modal({ title, onClose, children, footer }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -54,10 +53,7 @@ export function Modal({ title, eyebrow, onClose, children, footer }: ModalProps)
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div className="modal-panel hud-panel" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef} tabIndex={-1}>
         <header className="modal-header">
-          <div>
-            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-            <h2 id={titleId}>{title}</h2>
-          </div>
+          <h2 id={titleId}>{title}</h2>
           <button className="icon-button" type="button" onClick={onClose} aria-label="닫기">×</button>
         </header>
         <div className="modal-body">{children}</div>

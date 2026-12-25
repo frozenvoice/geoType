@@ -30,12 +30,12 @@ describe('leaderboard storage disclosure', () => {
     useGameStore.setState({ activeSession: session, features: [root], phase: 'finished' });
     const remote = new HttpLeaderboardRepository('https://ranking.invalid', { fetch: vi.fn().mockResolvedValue(new Response('{"entries":[]}')) });
     const view = render(<ResultScreen repository={remote} />);
-    expect(screen.getByText(uiLocale === 'ko' ? '서버 랭킹' : 'SERVER RANKING')).toBeInTheDocument();
+    expect(screen.getByText(uiLocale === 'ko' ? '서버 순위' : 'Server ranking')).toBeInTheDocument();
     expect(screen.getByText(uiLocale === 'ko' ? /랭킹 서버로 전송/ : /sent to the configured ranking server/)).toBeInTheDocument();
-    expect(screen.queryByText(uiLocale === 'ko' ? /이 브라우저에만/ : /stored safely in this browser/)).toBeNull();
+    expect(screen.queryByText(uiLocale === 'ko' ? /이 브라우저에만/ : /stored only in this browser/)).toBeNull();
     const local = new LocalStorageLeaderboardRepository({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
     view.rerender(<ResultScreen repository={local} />);
-    expect(screen.getByText(uiLocale === 'ko' ? '로컬 랭킹' : 'LOCAL RANKING')).toBeInTheDocument();
-    expect(screen.getByText(uiLocale === 'ko' ? /이 브라우저에만/ : /stored safely in this browser/)).toBeInTheDocument();
+    expect(screen.getByText(uiLocale === 'ko' ? '이 기기의 순위' : 'Ranking on this device')).toBeInTheDocument();
+    expect(screen.getByText(uiLocale === 'ko' ? /이 브라우저에만/ : /stored only in this browser/)).toBeInTheDocument();
   });
 });

@@ -47,66 +47,48 @@ function typingLanguageHudLabel(language: TypingLanguage, locale: UiLocale) {
   return labels[locale][language];
 }
 
-type GameCopy = {
-  mission: string;
-  progress: string;
-  score: string;
-  streak: string;
-  soundOn: string;
-  mute: string;
-  pause: string;
-  paused: string;
-  manualHint: string;
-  manualHintHelp: string;
-  expertHintHelp: string;
-  skip: string;
-  moving: string;
-  ready: string;
-  typing: string;
-  correct: string;
-  timeout: string;
-  wrong: string;
-  targetHint: string;
-  hintAria: string;
-  targetInput: string;
-  movingPlaceholder: string;
-  readyPlaceholder: string;
-  typingPlaceholder: string;
-  enter: string;
-  instruction: string;
-  correctVerdict: string;
-  timeoutVerdict: string;
-  wrongVerdict: string;
-  correctAnnouncement: string;
-  timeoutAnnouncement: string;
-  wrongAnnouncement: string;
-  paste: string;
-  pauseTitle: string;
-  pauseEyebrow: string;
-  welcomeBack: string;
-  pausedVisibility: string;
-  pausedManual: string;
-  continue: string;
-  abandon: string;
-  missingTitle: string;
-  missingMessage: string;
-  backToMenu: string;
-};
-
-const GAME_COPY: Record<UiLocale, GameCopy> = {
+const GAME_COPY = {
   ko: {
-    mission: '현재 임무', progress: '진행 상황', score: '점수', streak: '연속 정답', soundOn: '사운드 켜기', mute: '음소거', pause: '일시 정지', paused: '일시 정지', manualHint: '힌트 한 글자 · −150점', manualHintHelp: '힌트 한 글자를 공개하면 150점이 차감됩니다.', expertHintHelp: '전문가 난이도는 자동 힌트가 없으며, 필요할 때만 수동 힌트를 사용할 수 있습니다.', skip: '정답 보고 넘기기',
-    moving: '위치 이동 중', ready: '입력 준비', typing: '입력 중', correct: '정답 확인', timeout: '시간 종료', wrong: '오답 확인', targetHint: '목표 지명 · 힌트', hintAria: '힌트', targetInput: '목표 지명 입력', movingPlaceholder: '목표 위치로 이동 중…', readyPlaceholder: '입력 준비 중…', typingPlaceholder: '지명을 입력하세요', enter: 'ENTER ↵', instruction: '정답은 자동으로 판정됩니다. 틀린 답을 제출하려면 Enter를 누르세요.', correctVerdict: '정답입니다', timeoutVerdict: '시간이 끝났습니다', wrongVerdict: '오답입니다', correctAnnouncement: '정답입니다.', timeoutAnnouncement: '시간이 종료되었습니다.', wrongAnnouncement: '오답입니다.', paste: '붙여넣기는 사용할 수 없습니다. 직접 입력해 주세요.', pauseTitle: '항해 일시 정지', pauseEyebrow: '잠시 멈춤', welcomeBack: '돌아오셨군요', pausedVisibility: '탭을 벗어난 동안 타이머를 안전하게 멈췄습니다.', pausedManual: '타이머와 지도 이동을 잠시 멈췄습니다.', continue: '항해 계속하기', abandon: '임무 포기하고 메뉴로', missingTitle: '이 지명의 언어 데이터를 확인할 수 없습니다.', missingMessage: '지원되는 타이핑 언어를 다시 선택해 주세요.', backToMenu: '메뉴로 돌아가기',
+    progress: '진행 상황', score: '점수', streak: '연속 정답', pause: '일시 정지', paused: '일시 정지',
+    hintAction: '힌트 한 글자', hintCost: '−150점', skip: '정답 보고 넘기기', actions: '문제 도움말',
+    moving: '위치 이동 중', ready: '입력 준비', typing: '입력 중', correct: '정답', timeout: '시간 종료', wrong: '오답', skipped: '건너뜀',
+    hints: '힌트', blank: '빈칸', targetInput: '목표 지명 입력',
+    movingPlaceholder: '목표 위치로 이동 중…', readyPlaceholder: '입력 준비 중…', typingPlaceholder: '지명을 입력하세요', enter: 'Enter 제출',
+    instruction: '정답은 자동으로 판정됩니다. Enter를 누르면 지금 입력한 답을 제출합니다.',
+    correctVerdict: '정답입니다', timeoutVerdict: '시간이 끝났습니다', wrongVerdict: '오답입니다', skippedVerdict: '정답을 확인하세요', answerIs: '정답은',
+    next: '다음 문제', showResult: '결과 보기',
+    paste: '붙여넣기는 사용할 수 없습니다. 직접 입력해 주세요.',
+    pauseTitle: '일시 정지', pausedVisibility: '다른 화면을 보는 동안 타이머를 멈췄습니다.', pausedManual: '타이머와 지도 이동을 멈췄습니다.',
+    continue: '계속하기', abandon: '그만하고 메뉴로',
+    missingTitle: '이 지명의 언어 데이터를 확인할 수 없습니다.', missingMessage: '지원되는 타이핑 언어를 다시 선택해 주세요.', backToMenu: '메뉴로 돌아가기',
   },
   en: {
-    mission: 'Current mission', progress: 'Mission progress', score: 'Score', streak: 'Streak', soundOn: 'Turn sound on', mute: 'Mute sound', pause: 'Pause', paused: 'Paused', manualHint: 'Reveal one letter · −150 pts', manualHintHelp: 'Revealing one letter removes 150 points.', expertHintHelp: 'Expert has no automatic hints; use a manual hint only when you choose to spend the points.', skip: 'Show answer and continue', moving: 'Moving to location', ready: 'Ready to type', typing: 'Typing', correct: 'Correct', timeout: 'Time expired', wrong: 'Incorrect', targetHint: 'Target place · hints', hintAria: 'Hints', targetInput: 'Target place input', movingPlaceholder: 'Moving to the target…', readyPlaceholder: 'Preparing input…', typingPlaceholder: 'Type the place name', enter: 'ENTER ↵', instruction: 'Correct answers are scored automatically. Press Enter to submit an incorrect answer.', correctVerdict: 'Correct answer', timeoutVerdict: 'Time expired', wrongVerdict: 'Incorrect answer', correctAnnouncement: 'Correct answer.', timeoutAnnouncement: 'Time expired.', wrongAnnouncement: 'Incorrect answer.', paste: 'Pasting is disabled. Please type the answer.', pauseTitle: 'Expedition paused', pauseEyebrow: 'Paused', welcomeBack: 'Welcome back', pausedVisibility: 'The timer was safely paused while you were away.', pausedManual: 'The timer and map movement are paused.', continue: 'Continue expedition', abandon: 'Leave expedition for menu', missingTitle: 'Language data is unavailable for this place.', missingMessage: 'Choose another typing language to continue.', backToMenu: 'Back to menu',
+    progress: 'Progress', score: 'Score', streak: 'Streak', pause: 'Pause', paused: 'Paused',
+    hintAction: 'Reveal one letter', hintCost: '−150 pts', skip: 'Show answer and continue', actions: 'Question actions',
+    moving: 'Moving to location', ready: 'Ready to type', typing: 'Typing', correct: 'Correct', timeout: 'Time expired', wrong: 'Incorrect', skipped: 'Skipped',
+    hints: 'Hints', blank: 'blank', targetInput: 'Target place input',
+    movingPlaceholder: 'Moving to the target…', readyPlaceholder: 'Preparing input…', typingPlaceholder: 'Type the place name', enter: 'Enter to submit',
+    instruction: 'Correct answers are scored automatically. Press Enter to submit what you have typed.',
+    correctVerdict: 'Correct answer', timeoutVerdict: 'Time expired', wrongVerdict: 'Incorrect answer', skippedVerdict: 'Here is the answer', answerIs: 'The answer is',
+    next: 'Next question', showResult: 'See results',
+    paste: 'Pasting is disabled. Please type the answer.',
+    pauseTitle: 'Paused', pausedVisibility: 'The timer was paused while you were away.', pausedManual: 'The timer and map movement are paused.',
+    continue: 'Continue', abandon: 'Quit to menu',
+    missingTitle: 'Language data is unavailable for this place.', missingMessage: 'Choose another typing language to continue.', backToMenu: 'Back to menu',
   },
-};
+} satisfies Record<UiLocale, Record<string, string>>;
+
+/** How long the answer stays up. A missed name needs time to be read. */
+const CORRECT_REVEAL_MS = 1_100;
+const MISS_REVEAL_MS = 3_000;
+/** Ignore the tail of the key press that ended the question. */
+const REVEAL_SKIP_GUARD_MS = 350;
 
 export function GameScreen({ audio }: GameScreenProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const typingStateRef = useRef(createTypingInputState());
   const resolutionKeyRef = useRef('');
+  const revealedAtRef = useRef(0);
   const [input, setInput] = useState('');
   const [revealedCount, setRevealedCount] = useState(0);
   const [activityTick, setActivityTick] = useState(0);
@@ -123,7 +105,6 @@ export function GameScreen({ audio }: GameScreenProps) {
   const streak = useGameStore((state) => state.streak);
   const currentHints = useGameStore((state) => state.currentHints);
   const muted = useGameStore((state) => state.muted);
-  const reducedMotion = useGameStore((state) => state.reducedMotion);
   const timeScale = useGameStore((state) => state.timeScale);
   const resumeNotice = useGameStore((state) => state.resumeNotice);
   const lastMissReason = useGameStore((state) => state.lastMissReason);
@@ -142,26 +123,22 @@ export function GameScreen({ audio }: GameScreenProps) {
   const missionTitle = activeSession
     ? uiLocale === 'ko'
       ? activeSession.titleKo
-      : `${activeSession.root.localizedNames.en ?? activeSession.root.name} · mission`
+      : activeSession.root.localizedNames.en ?? activeSession.root.name
     : '';
   const resolvedAnswer = current ? activeSession?.resolvedAnswers[current.id] ?? null : null;
   const answerName = resolvedAnswer?.target ?? '';
   const isResolving = phase === 'resolving-correct' || phase === 'resolving-miss';
-  const deviceMemory = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  const lowVisualQuality = typeof window !== 'undefined' && (window.innerWidth < 720 || navigator.hardwareConcurrency <= 4 || (deviceMemory !== undefined && deviceMemory <= 4));
-  const particleCount = lowVisualQuality ? 5 : 10;
   const timerRatio = Math.min(1, remainingMs / Math.max(1, difficulty.timeLimitMs * timeScale));
   const answerLength = getRevealableGraphemeCount(answerName);
-  const manualHintHelp = difficultyId === 'expert' ? copy.expertHintHelp : copy.manualHintHelp;
   const mask = useMemo(() => {
     if (!current) return [];
     const visibleCount = Math.max(revealedCount, getCorrectPrefixRevealableCount(answerName, input));
     let revealableIndex = 0;
     return segmentGraphemes(answerName).map((segment) => {
-      if (isAutoRevealedGrapheme(segment)) return { segment, visible: true };
+      if (isAutoRevealedGrapheme(segment)) return { segment, visible: true, fixed: true };
       const visible = revealableIndex < visibleCount;
       revealableIndex += 1;
-      return { segment, visible };
+      return { segment, visible, fixed: false };
     });
   }, [answerName, current, input, revealedCount]);
 
@@ -191,7 +168,7 @@ export function GameScreen({ audio }: GameScreenProps) {
 
   const skipQuestion = useCallback(() => {
     if (useGameStore.getState().phase !== 'playing') return;
-    resolveQuestion('miss');
+    resolveQuestion('skipped');
   }, [resolveQuestion]);
 
   const startIfInputFocused = useCallback(() => {
@@ -307,20 +284,29 @@ export function GameScreen({ audio }: GameScreenProps) {
     const key = `${current.id}:${phase}`;
     if (resolutionKeyRef.current !== key) {
       resolutionKeyRef.current = key;
+      revealedAtRef.current = performance.now();
       if (phase === 'resolving-correct') audio.playCorrect();
       else audio.playMiss();
     }
-    const timeout = window.setTimeout(() => advanceQuestion(), reducedMotion ? 360 : phase === 'resolving-correct' ? 920 : 820);
+    const timeout = window.setTimeout(() => advanceQuestion(), phase === 'resolving-correct' ? CORRECT_REVEAL_MS : MISS_REVEAL_MS);
     return () => window.clearTimeout(timeout);
-  }, [advanceQuestion, audio, current, isResolving, phase, reducedMotion]);
+  }, [advanceQuestion, audio, current, isResolving, phase]);
 
   useEffect(() => {
     const handleVisibility = () => {
       if (document.hidden) pause(true);
     };
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
       if (event.defaultPrevented) return;
+      if (event.key === 'Enter') {
+        if (event.repeat || event.isComposing || event.target instanceof HTMLButtonElement) return;
+        if (useGameStore.getState().phase !== 'resolving-miss') return;
+        if (performance.now() - revealedAtRef.current < REVEAL_SKIP_GUARD_MS) return;
+        event.preventDefault();
+        advanceQuestion();
+        return;
+      }
+      if (event.key !== 'Escape') return;
       if (useGameStore.getState().phase === 'paused') resume();
       else pause(false);
     };
@@ -330,7 +316,7 @@ export function GameScreen({ audio }: GameScreenProps) {
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('keydown', handleKey);
     };
-  }, [pause, resume]);
+  }, [advanceQuestion, pause, resume]);
 
   useEffect(() => {
     if (!toast) return;
@@ -353,6 +339,15 @@ export function GameScreen({ audio }: GameScreenProps) {
   };
 
   if (!current || !activeSession) return null;
+  const skipped = phase === 'resolving-miss' && lastMissReason === 'skipped';
+  const missLabel = lastMissReason === 'timeout' ? copy.timeout : skipped ? copy.skipped : copy.wrong;
+  const missVerdict = lastMissReason === 'timeout' ? copy.timeoutVerdict : skipped ? copy.skippedVerdict : copy.wrongVerdict;
+  const phaseLabel = phase === 'flying' ? copy.moving
+    : phase === 'ready' ? copy.ready
+      : phase === 'playing' ? copy.typing
+        : phase === 'resolving-correct' ? copy.correct
+          : phase === 'paused' ? copy.paused : missLabel;
+  const typingLanguageLabel = typingLanguageHudLabel(activeSession.languageSettings.typingLanguage, uiLocale);
   if (!resolvedAnswer) {
     return (
       <main className="game-screen screen-layer language-answer-error" role="alert">
@@ -366,57 +361,41 @@ export function GameScreen({ audio }: GameScreenProps) {
   }
 
   return (
-    <main className={`game-screen screen-layer phase-${phase}`}>
+    <main className={`game-screen screen-layer phase-${phase}${skipped ? ' is-skipped' : ''}`}>
       <header className="game-topbar">
-        <div className="game-brand"><span className="brand-mark small" aria-hidden="true"><i /></span><strong>GeoType</strong><small>{uiLocale === 'ko' ? '진행 중' : 'IN PROGRESS'}</small></div>
+        <div className="game-brand"><span className="brand-mark" aria-hidden="true" /><strong>GeoType</strong></div>
         <div className="mission-readout">
-          <span className="eyebrow">{copy.mission}</span>
           <strong>{missionTitle}</strong>
-          <small className="typing-language-chip" data-testid="typing-language-hud">
-            {typingLanguageHudLabel(activeSession.languageSettings.typingLanguage, uiLocale)}
-          </small>
+          <span className="typing-language-chip" data-testid="typing-language-hud">{typingLanguageLabel}</span>
         </div>
-        <div className="hud-actions">
-          <button className="icon-button" type="button" onClick={() => pause(false)} aria-label={copy.pause}>Ⅱ</button>
+        <section className="game-progress" aria-label={copy.progress}>
+          <b>{String(currentIndex + 1).padStart(2, '0')} <small>/ {String(total).padStart(2, '0')}</small></b>
+          <div className="progress-track"><i style={{ width: `${((currentIndex + (isResolving ? 1 : 0)) / total) * 100}%` }} /></div>
+          <span className="mobile-typing-language-chip" data-testid="typing-language-hud-mobile">{typingLanguageLabel}</span>
+        </section>
+        <div className="game-stats">
+          <span>{copy.score}<strong>{score.toLocaleString(uiLocale === 'ko' ? 'ko-KR' : 'en-US')}</strong></span>
+          {streak >= 2 && <span className="streak">{copy.streak}<strong>{streak}</strong></span>}
         </div>
+        <button className="icon-button" type="button" onClick={() => pause(false)} aria-label={copy.pause}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+        </button>
       </header>
 
-      <section className="game-progress" aria-label={copy.progress}>
-        <div className="game-progress-heading">
-          <span>{copy.progress}</span>
-          <small className="mobile-typing-language-chip" data-testid="typing-language-hud-mobile">
-            {typingLanguageHudLabel(activeSession.languageSettings.typingLanguage, uiLocale)}
-          </small>
-        </div>
-        <div className="progress-track"><i style={{ width: `${((currentIndex + (isResolving ? 1 : 0)) / total) * 100}%` }} /></div>
-        <b>{String(currentIndex + 1).padStart(2, '0')} <small>/ {String(total).padStart(2, '0')}</small></b>
-      </section>
-
-      <aside className="score-stack" aria-label={copy.score}>
-        <div className="score-card hud-panel"><span>{copy.score}</span><strong>{score.toLocaleString(uiLocale === 'ko' ? 'ko-KR' : 'en-US')}</strong></div>
-        <div className={`streak-card ${streak >= 2 ? 'is-hot' : ''}`}><span>{copy.streak}</span><strong>×{streak}</strong></div>
-      </aside>
-
-      <section className={`typing-console hud-panel ${isResolving ? 'is-resolving' : ''}`} aria-labelledby="typing-title">
-        <div className="console-status">
-          <span className={`phase-chip ${phase}`}>{phase === 'flying' ? copy.moving : phase === 'ready' ? copy.ready : phase === 'playing' ? copy.typing : phase === 'resolving-correct' ? copy.correct : phase === 'paused' ? copy.paused : lastMissReason === 'timeout' ? copy.timeout : copy.wrong}</span>
-          <span className="coordinates">
-            {getFeatureTypeLabel(current.featureType, current.countryCode)} · {Math.abs(current.centroid[1]).toFixed(2)}°{current.centroid[1] >= 0 ? 'N' : 'S'} · {Math.abs(current.centroid[0]).toFixed(2)}°{current.centroid[0] >= 0 ? 'E' : 'W'}
-          </span>
-        </div>
-
+      <section className="typing-console hud-panel" aria-labelledby="typing-title">
         <div className="timer-row">
           <div className={`timer-dial ${timerRatio < .28 ? 'is-critical' : ''}`} style={{ '--timer-progress': `${timerRatio * 360}deg` } as React.CSSProperties}>
-            <div><strong>{formatTimer(remainingMs)}</strong><small>SEC</small></div>
+            <strong>{formatTimer(remainingMs)}</strong>
           </div>
           <div className="hint-block">
-            <span className="eyebrow" id="typing-title">{copy.targetHint} {currentHints}</span>
-            <div className="hint-mask" data-testid="hint-mask" aria-label={`${copy.hintAria} ${mask.map((item) => item.visible ? item.segment : uiLocale === 'ko' ? '빈칸' : 'blank').join(' ')}`}>
+            <span className="hint-label" id="typing-title">{getFeatureTypeLabel(current.featureType, current.countryCode)}{currentHints > 0 && ` (${copy.hints} ${currentHints})`}</span>
+            <div className="hint-mask" data-testid="hint-mask" aria-label={`${copy.hints} ${mask.map((item) => item.visible ? item.segment : copy.blank).join(' ')}`}>
               {mask.map((item, index) => (
-                <span key={`${item.segment}-${index}`} className={item.visible ? 'is-visible' : ''}>{item.visible ? item.segment : '_'}</span>
+                <span key={`${item.segment}-${index}`} className={item.fixed ? 'is-fixed' : item.visible ? 'is-visible' : ''}>{item.visible ? item.segment : '_'}</span>
               ))}
             </div>
           </div>
+          <span className={`phase-chip ${phase}`}>{phaseLabel}</span>
         </div>
 
         <label className="answer-field">
@@ -448,56 +427,57 @@ export function GameScreen({ audio }: GameScreenProps) {
           />
           <span className="input-enter" aria-hidden="true">{copy.enter}</span>
         </label>
-        <p id="input-instruction" className="console-instruction">{copy.instruction}</p>
-        <div className="typing-actions" aria-label={uiLocale === 'ko' ? '문제 도움말' : 'Question actions'}>
+        <p id="input-instruction" className="sr-only">{copy.instruction}</p>
+        <div className="typing-actions" role="group" aria-label={copy.actions}>
           <button
             type="button"
-            className="typing-action hint-action"
+            className="typing-action"
             onClick={revealManualHint}
             disabled={phase !== 'playing' || revealedCount >= answerLength}
-            aria-label={copy.manualHint}
-            title={manualHintHelp}
+            aria-label={`${copy.hintAction} · ${copy.hintCost}`}
             data-testid="manual-hint"
           >
-            <span aria-hidden="true">✦</span>{copy.manualHint}
+            {copy.hintAction}<small>{copy.hintCost}</small>
           </button>
           <button
             type="button"
-            className="typing-action skip-action"
+            className="typing-action"
             onClick={skipQuestion}
             disabled={phase !== 'playing'}
-            aria-label={copy.skip}
-            title={copy.skip}
             data-testid="skip-question"
           >
-            <span aria-hidden="true">→</span>{copy.skip}
+            {copy.skip}
           </button>
         </div>
-        <p className="typing-action-help">{manualHintHelp}</p>
 
         {isResolving && (
-          <div className={`verdict verdict-${phase === 'resolving-correct' ? 'correct' : 'miss'}`} role="status">
-            <span aria-hidden="true">{phase === 'resolving-correct' ? '✓' : '!'}</span>
-            <div><small>{phase === 'resolving-correct' ? copy.correctVerdict : lastMissReason === 'timeout' ? copy.timeoutVerdict : copy.wrongVerdict} <span className="verdict-code">{phase === 'resolving-correct' ? 'SIGNAL LOCKED' : lastMissReason === 'timeout' ? 'TIME EXPIRED' : 'SIGNAL LOST'}</span></small><strong>{answerName}</strong></div>
+          <div className={`verdict verdict-${phase === 'resolving-correct' ? 'correct' : 'miss'}`}>
+            <div role="status"><small>{phase === 'resolving-correct' ? copy.correctVerdict : missVerdict}</small><strong className={answerLength > 9 ? 'is-long' : undefined}>{answerName}</strong></div>
+            {phase === 'resolving-miss' && (
+              <button type="button" className="text-button verdict-continue" onClick={() => advanceQuestion()}>
+                {currentIndex >= total - 1 ? copy.showResult : copy.next} ↵
+              </button>
+            )}
           </div>
         )}
-
-        {phase === 'resolving-correct' && !reducedMotion && <div className="success-burst" aria-hidden="true">{Array.from({ length: particleCount }, (_, index) => <i key={index} />)}</div>}
       </section>
 
-      <div className="aria-announcer" aria-live="assertive" aria-atomic="true">
-        {phase === 'resolving-correct' ? `${copy.correctAnnouncement} ${answerName}` : phase === 'resolving-miss' ? `${lastMissReason === 'timeout' ? copy.timeoutAnnouncement : copy.wrongAnnouncement} ${uiLocale === 'ko' ? '정답은' : 'The answer is'} ${answerName}.` : ''}
+      <div className="sr-only" aria-live="assertive" aria-atomic="true">
+        {phase === 'resolving-correct' ? `${copy.correctVerdict}. ${answerName}` : phase === 'resolving-miss' ? `${missVerdict}. ${copy.answerIs} ${answerName}.` : ''}
       </div>
 
       {toast && <div className="toast" role="status">{toast}</div>}
 
       {phase === 'paused' && (
-        <Modal title={copy.pauseTitle} eyebrow={resumeNotice ? copy.welcomeBack : copy.pauseEyebrow} onClose={() => resume()} footer={<button className="button primary wide" type="button" onClick={() => resume()}>{copy.continue}</button>}>
-          <div className="pause-copy">
-            <span className="pause-icon" aria-hidden="true">Ⅱ</span>
-            <p>{resumeNotice ? copy.pausedVisibility : copy.pausedManual}</p>
+        <Modal
+          title={copy.pauseTitle}
+          onClose={() => resume()}
+          footer={<>
+            <button className="button primary wide" type="button" onClick={() => resume()}>{copy.continue}</button>
             <button type="button" className="text-button" onClick={backToMenu}>{copy.abandon}</button>
-          </div>
+          </>}
+        >
+          <p>{resumeNotice ? copy.pausedVisibility : copy.pausedManual}</p>
         </Modal>
       )}
     </main>

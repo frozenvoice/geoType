@@ -35,13 +35,13 @@ export function createJourneyLayers(): MapLayerSpecification[] {
   return [{
     id: 'geotype-journey-route', type: 'line', source: JOURNEY_SOURCE_ID,
     filter: ['==', ['geometry-type'], 'LineString'],
-    paint: { 'line-color': '#17617a', 'line-width': 2, 'line-opacity': 0.65, 'line-dasharray': [2, 2] },
+    paint: { 'line-color': '#1f2523', 'line-width': 2, 'line-opacity': 0.65, 'line-dasharray': [2, 2] },
   }, {
     id: 'geotype-journey-stops', type: 'circle', source: JOURNEY_SOURCE_ID,
     filter: ['==', ['geometry-type'], 'Point'],
     paint: {
       'circle-radius': 5,
-      'circle-color': ['match', ['get', 'result'], 'correct', '#20b99b', '#e86c65'],
+      'circle-color': ['match', ['get', 'result'], 'correct', '#00693c', '#b3122a'],
       'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2,
     },
   }];

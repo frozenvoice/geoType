@@ -80,6 +80,45 @@ describe('map camera framing', () => {
   });
 });
 
+describe('countries with far-away parts', () => {
+  const mobile = { viewport: { width: 390, height: 844 } };
+  const box = (west: number, south: number, east: number, north: number): [number, number][][] => [[
+    [west, south], [east, south], [east, north], [west, north], [west, south],
+  ]];
+  const boundsOf = (coordinates: [number, number][][][], bbox: [number, number, number, number]) => {
+    const plan = createFeatureCameraPlan(feature('country', { type: 'MultiPolygon', coordinates }, bbox), 'question', mobile);
+    if (plan.method !== 'fitBounds') throw new Error('expected fitBounds');
+    return plan.bounds;
+  };
+
+  it('frames the mainland and nearby islands, not a remote dependency', () => {
+    const [, south, , north] = boundsOf(
+      [box(5, 58, 31, 71), box(11, 76, 28, 81), box(3, -54.5, 3.5, -54)],
+      [3, -54.5, 31, 81],
+    );
+    expect(south).toBeGreaterThan(50);
+    expect(north).toBeGreaterThan(80);
+  });
+
+  it('frames the main island of a small country with outlying islets', () => {
+    const [, , east, north] = boundsOf(
+      [box(57.3, -20.5, 57.8, -20), box(63.3, -19.8, 63.4, -19.7), box(56.5, -10.5, 56.6, -10.4)],
+      [56.5, -20.5, 63.4, -10.4],
+    );
+    expect(north).toBeLessThan(-18);
+    expect(east).toBeLessThan(59);
+  });
+
+  it('keeps the whole country when no part holds most of the land', () => {
+    const [west, , east] = boundsOf(
+      [box(172, 0, 173, 1), box(-158, 1, -157, 2), box(-172, -4, -171, -3)],
+      [-172, -4, 173, 2],
+    );
+    expect(west).toBeLessThan(172);
+    expect(east).toBeGreaterThan(203);
+  });
+});
+
 describe('features across the antimeridian', () => {
   const desktop = { viewport: { width: 1440, height: 900 } };
   const box = (west: number, south: number, east: number, north: number): [number, number][][] => [[
@@ -89,8 +128,8 @@ describe('features across the antimeridian', () => {
   it('frames the longitudes the feature occupies instead of the opposite hemisphere', () => {
     const acrossAntimeridian = feature(
       'country',
-      { type: 'MultiPolygon', coordinates: [box(166, -47, 178, -34), box(-178, -44, -176, -43)] },
-      [-178, -47, 178, -34],
+      { type: 'MultiPolygon', coordinates: [box(166, -47, 179, -34), box(-179, -44, -176, -43)] },
+      [-179, -47, 179, -34],
     );
     const plan = createFeatureCameraPlan(acrossAntimeridian, 'question', desktop);
     if (plan.method !== 'fitBounds') throw new Error('expected fitBounds');

@@ -91,14 +91,6 @@ function countryMatchesSearch(feature: SearchableCountry, query: string): boolea
   );
 }
 
-function countryIsoLabel(feature: SearchableCountry) {
-  return feature.isoAlpha2
-    ?? feature.countryCode
-    ?? feature.isoAlpha3
-    ?? feature.countryCodeAlpha3
-    ?? '';
-}
-
 function scopeKindFor(feature: GeoFeature): LanguageScopeKind {
   if (feature.id === WORLD_SCOPE_FEATURE_ID) return 'world';
   if (feature.featureType === 'continent') return 'continent';
@@ -127,12 +119,6 @@ function answerPolicyDescription(policy: AnswerPolicy) {
 
 function formatCount(count: number) {
   return new Intl.NumberFormat('ko-KR').format(count);
-}
-
-function mapProviderLabel(providerId: string) {
-  if (providerId === 'simple') return '간단 지도';
-  if (providerId === 'test') return '테스트 지도';
-  return '3D 지도';
 }
 
 function createSessionSeed() {
@@ -473,16 +459,11 @@ export function BrowseScreen({
     : languageSettings.uiLocale === 'ko' ? '출발 지역을 선택하세요' : 'Choose a starting region';
   const selectedSubtitle = selectedRoot
     ? selectedPlace
-      ? `${getFeatureDisplayName(selectedRoot, languageSettings.uiLocale)} · ${getFeatureTypeLabel(selectedPlace.featureType, selectedCountry?.countryCode)} 선택됨`
-      : scopeKind === 'world'
-        ? '모든 대륙 · 국가 단위 출제'
-        : selectedCountry
-          ? `${activeContinent ? getFeatureDisplayName(activeContinent, languageSettings.uiLocale) : '대륙 정보 없음'} · 세부 지명 선택 가능`
-          : `${getFeatureDisplayName(selectedRoot, languageSettings.uiLocale)} · 국가 단위 출제`
-    : '지구본을 돌려 찾거나 아래에서 빠르게 시작하세요';
-  const candidateSummary = selectedRoot
-    ? `${formatCount(languageEligibility.totalEligible)}개 출제 가능 · ${formatCount(candidates.length)}문제 선택됨`
-    : '아직 출발 지역을 고르지 않았습니다';
+      ? `${getFeatureDisplayName(selectedRoot, languageSettings.uiLocale)} · ${getFeatureTypeLabel(selectedPlace.featureType, selectedCountry?.countryCode)}`
+      : selectedCountry
+        ? activeContinent ? getFeatureDisplayName(activeContinent, languageSettings.uiLocale) : ''
+        : '이 지역의 국가를 맞힙니다'
+    : '지도에서 나라를 누르거나 아래에서 고르세요';
   const cityCountForSelection = selectedCountry
     ? descendants.filter((feature) =>
       feature.featureType === 'city' || feature.featureType === 'town' || feature.featureType === 'village').length
@@ -490,13 +471,9 @@ export function BrowseScreen({
 
   return (
     <main className="browse-screen screen-layer geo-browse">
-      <header className="browse-header geo-browse-header">
-        <div className="game-brand geo-browse-brand">
-          <span className="brand-mark small" aria-hidden="true"><i /></span>
-          <div><strong>GeoType</strong><small>TYPE THE WORLD</small></div>
-        </div>
+      <header className="geo-browse-header">
+        <div className="game-brand"><span className="brand-mark" aria-hidden="true" /><strong>GeoType</strong></div>
         <div className="geo-browse-header-status">
-          <span className="geo-map-state"><i aria-hidden="true" /> {mapProviderLabel(providerId)}</span>
           {debug && (
             <span className="map-runtime-status" data-testid="map-debug-status">
               <span className={visualQualityEligible ? 'is-live' : 'is-test'}>{providerId}</span>
@@ -507,7 +484,7 @@ export function BrowseScreen({
         </div>
       </header>
 
-      <nav className="map-breadcrumb geo-browse-breadcrumb" aria-label="현재 지리 계층">
+      <nav className="geo-browse-breadcrumb" aria-label="현재 지리 계층">
         <button type="button" onClick={() => resetSelection()}>세계</button>
         {breadcrumbs.filter((item) => item.id !== WORLD_SCOPE_FEATURE_ID).map((item) => (
           <span key={item.id}>
@@ -517,298 +494,258 @@ export function BrowseScreen({
         ))}
       </nav>
 
-      <aside
-        className={`scope-panel hud-panel geo-browse-panel${selectedRoot ? ' has-selection' : ''}`}
-        aria-label="게임 출발지 및 타이핑 설정"
-      >
+      <aside className="hud-panel geo-browse-panel" aria-label="게임 설정">
         <header className="geo-browse-panel-head">
-          <div className="geo-browse-kicker"><span>01</span> ROUTE PLANNER</div>
-          <div className="geo-browse-title-row">
-            <div>
-              <p className="eyebrow">지구본 위에서 고르는 타이핑 게임</p>
-              <h1 data-testid="selected-country-name">{selectedName}</h1>
-            </div>
-            <span className={`geo-selection-orb${selectedRoot ? ' is-ready' : ''}`} aria-hidden="true"><i /></span>
-          </div>
-          <p className="selected-continent-name">{selectedSubtitle}</p>
+          <h1 data-testid="selected-country-name">{selectedName}</h1>
+          {selectedSubtitle && <p className="selected-continent-name">{selectedSubtitle}</p>}
         </header>
 
-        <section className="geo-quick-start" aria-labelledby="quick-start-title">
-          <div className="geo-section-heading">
-            <div><span className="geo-section-index">A</span><h2 id="quick-start-title">바로 출발</h2></div>
-            <span className="geo-section-note">지금 플레이 가능</span>
-          </div>
-          <div className="geo-preset-grid">
-            <button
-              type="button"
-              className={`geo-preset geo-preset-featured${preset === 'world-10' ? ' is-selected' : ''}`}
-              onClick={() => choosePreset('world-10')}
-              disabled={!worldFeature || countries.length === 0}
-              data-testid="quick-start-world"
-            >
-              <span className="geo-preset-icon" aria-hidden="true">◎</span>
-              <span className="geo-preset-copy"><strong>세계 10개국</strong><small>가볍게 세계 일주 · {formatCount(catalogSummary.countryCount)}개 국가 중 10개</small></span>
-              <b aria-hidden="true">↗</b>
-            </button>
-            <button
-              type="button"
-              className={`geo-preset${preset === 'cities' ? ' is-selected' : ''}`}
-              onClick={() => choosePreset('cities')}
-              disabled={!selectedCountry || cityCountForSelection === 0}
-              title={selectedCountry ? undefined : '먼저 국가를 선택하세요'}
-              data-testid="quick-start-cities"
-            >
-              <span className="geo-preset-icon" aria-hidden="true">⌁</span>
-              <span className="geo-preset-copy"><strong>도시 탐험</strong><small>{selectedCountry ? `${formatCount(cityCountForSelection)}개 도시·마을 중 10개` : '국가 선택 후 이용 가능'}</small></span>
-              <b aria-hidden="true">↗</b>
-            </button>
-            {capitalFeatures.length > 0 && (
+        <div className="geo-browse-body">
+          <section aria-labelledby="quick-start-title">
+            <h2 id="quick-start-title">빠른 선택</h2>
+            <div className="geo-preset-grid">
               <button
                 type="button"
-                className={`geo-preset${preset === 'capitals' ? ' is-selected' : ''}`}
-                onClick={() => choosePreset('capitals')}
-                disabled={!worldFeature}
-                data-testid="quick-start-capitals"
+                className={`geo-preset${preset === 'world-10' ? ' is-selected' : ''}`}
+                aria-pressed={preset === 'world-10'}
+                onClick={() => choosePreset('world-10')}
+                disabled={!worldFeature || countries.length === 0}
+                data-testid="quick-start-world"
               >
-                <span className="geo-preset-icon" aria-hidden="true">✦</span>
-                <span className="geo-preset-copy"><strong>세계 수도</strong><small>{formatCount(capitalFeatures.length)}개 수도 중 10개</small></span>
-                <b aria-hidden="true">↗</b>
+                <strong>세계 10개국</strong><small>{formatCount(catalogSummary.countryCount)}곳 중 10문제</small>
               </button>
-            )}
-          </div>
-        </section>
-
-        <section className="geo-region-section" aria-labelledby="region-title">
-          <div className="geo-section-heading">
-            <div><span className="geo-section-index">B</span><h2 id="region-title">지역 선택</h2></div>
-            <span className="geo-section-note">지도를 클릭해도 됩니다</span>
-          </div>
-          <div className="continent-grid geo-continent-grid" role="list">
-            {worldFeature && (
-              <button
-                type="button"
-                className={selectedRoot?.id === WORLD_SCOPE_FEATURE_ID ? 'is-selected' : ''}
-                onClick={() => { setPreset(null); chooseFeature(worldFeature); }}
-                data-scope-kind="world"
-              >
-                <span>세계</span><small>{formatCount(catalogSummary.countryCount)}국</small>
-              </button>
-            )}
-            {continents.map((continent) => {
-              const continentCountryCount = countries.filter((country) => country.parentIds.includes(continent.id)).length;
-              return (
+              {capitalFeatures.length > 0 && (
                 <button
                   type="button"
-                  key={continent.id}
-                  className={continent.id === activeContinent?.id && !selectedCountry ? 'is-selected' : ''}
-                  onClick={() => { setPreset(null); chooseFeature(continent); }}
-                  data-continent-id={continent.id}
+                  className={`geo-preset${preset === 'capitals' ? ' is-selected' : ''}`}
+                  aria-pressed={preset === 'capitals'}
+                  onClick={() => choosePreset('capitals')}
+                  disabled={!worldFeature}
+                  data-testid="quick-start-capitals"
                 >
-                  <span>{getFeatureDisplayName(continent, languageSettings.uiLocale)}</span><small>{formatCount(continentCountryCount)}국</small>
+                  <strong>세계 수도</strong><small>{formatCount(capitalFeatures.length)}곳 중 10문제</small>
                 </button>
-              );
-            })}
-          </div>
-
-          {!selectedRoot && !searchQuery.trim() && (
-            <div className="geo-popular-countries">
-              <div className="geo-mini-heading"><span>추천 출발지</span><small>도시 데이터와 인기도를 기준으로 선택</small></div>
-              <div className="geo-popular-list">
-                {recommendedCountries.map((country) => (
-                  <button
-                    key={country.id}
-                    type="button"
-                    onClick={() => chooseCountry(country)}
-                    onPointerEnter={() => setHoveredFeature(country)}
-                    onPointerLeave={() => setHoveredFeature(null)}
-                    data-country-id={country.id}
-                  >
-                    <span>{getFeatureDisplayName(country, languageSettings.uiLocale)}</span><small>{countryIsoLabel(country)}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <label className="country-search geo-country-search">
-            <span>국가 검색</span>
-            <div><span aria-hidden="true">⌕</span><input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="한국어, English, ISO 코드"
-              autoComplete="off"
-              spellCheck={false}
-            /></div>
-          </label>
-
-          <div className="panel-heading country-list-heading geo-country-heading">
-            <h2>{searchQuery.trim() ? '검색 결과' : activeContinent ? `${getFeatureDisplayName(activeContinent, languageSettings.uiLocale)} 국가` : '국가 목록'}</h2>
-            <span>{visibleCountries.length || (searchQuery.trim() ? 0 : countries.length)}</span>
-          </div>
-          <div className="feature-list country-list geo-country-list" data-testid="country-list">
-            {!activeContinent && !searchQuery.trim() && (
-              <p className="empty-message geo-empty-message">대륙을 고르거나 검색하면 해당 국가를 볼 수 있습니다.</p>
-            )}
-            {visibleCountries.length === 0 && searchQuery.trim() && (
-              <p className="empty-message geo-empty-message">검색 결과가 없습니다.</p>
-            )}
-            {visibleCountries.map((country) => (
+              )}
               <button
                 type="button"
-                key={country.id}
-                className={country.id === selectedCountry?.id ? 'is-selected' : ''}
-                onClick={() => chooseCountry(country)}
-                onPointerEnter={() => setHoveredFeature(country)}
-                onPointerLeave={() => setHoveredFeature(null)}
-                data-country-id={country.id}
+                className={`geo-preset${preset === 'cities' ? ' is-selected' : ''}`}
+                aria-pressed={preset === 'cities'}
+                onClick={() => choosePreset('cities')}
+                disabled={!selectedCountry || cityCountForSelection === 0}
+                data-testid="quick-start-cities"
               >
-                <span>{getFeatureDisplayName(country, languageSettings.uiLocale)}</span>
-                <small>{countryIsoLabel(country)}</small>
-                <i aria-hidden="true">›</i>
+                <strong>도시 탐험</strong><small>{!selectedCountry ? '나라를 먼저 선택' : cityCountForSelection === 0 ? '도시 정보 없음' : `${formatCount(cityCountForSelection)}곳 중 10문제`}</small>
               </button>
-            ))}
-          </div>
-        </section>
-
-        {selectedRoot && (
-          <section className="scope-controls language-scope-controls geo-settings-section" aria-labelledby="language-title">
-            <div className="geo-section-heading">
-              <div><span className="geo-section-index">C</span><h2 id="language-title">플레이 설정</h2></div>
-              <span className="geo-section-note">출제 가능 {formatCount(languageEligibility.totalEligible)}개</span>
             </div>
-            <div className="language-settings-heading geo-language-heading">
-              <div className="panel-heading"><h3>타이핑 언어</h3><span>{getTypingLanguageLabel(languageSettings.typingLanguage, languageSettings.uiLocale)}</span></div>
-              <label className="ui-locale-select">화면
-                <select
-                  value={languageSettings.uiLocale}
-                  onChange={(event) => updateLanguageSettings({ uiLocale: event.target.value as UiLocale })}
-                  aria-label="UI 언어"
-                >
-                  <option value="ko">한국어</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-            </div>
+          </section>
 
-            <div className="language-option-grid geo-language-grid" role="radiogroup" aria-label="타이핑 언어">
-              {languageOptions.map((option) => (
-                <label
-                  key={option.typingLanguage}
-                  className={!option.enabled ? 'is-disabled' : ''}
-                  title={option.reason}
-                >
-                  <input
-                    type="radio"
-                    name="typing-language"
-                    value={option.typingLanguage}
-                    checked={languageSettings.typingLanguage === option.typingLanguage}
-                    disabled={!option.enabled}
-                    onChange={() => updateLanguageSettings({ typingLanguage: option.typingLanguage })}
-                  />
-                  <span>{getTypingLanguageLabel(option.typingLanguage, languageSettings.uiLocale)}</span>
-                  {!option.enabled && option.reason && <small>{option.reason}</small>}
+          <details className="geo-settings">
+            <summary className="start-settings-summary">
+              <b>게임 설정</b>
+              <span className="geo-settings-line">
+                <span>언어 <strong>{getTypingLanguageLabel(languageSettings.typingLanguage, languageSettings.uiLocale)}</strong></span>
+                <span>판정 <strong>{getAnswerPolicyLabel(languageSettings.answerPolicy, languageSettings.uiLocale)}</strong></span>
+                <span>난이도 <strong>{getDifficultyMenuLabel(difficulty)}</strong></span>
+              </span>
+            </summary>
+            <div className="geo-settings-section">
+              <div className="geo-scope-row">
+                <label>문제 수
+                  <select value={questionCount} onChange={(event) => setQuestionCount(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
+                    <option value="3">3</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="all">전체</option>
+                  </select>
                 </label>
-              ))}
-            </div>
-
-            <fieldset className="answer-policy-fieldset geo-policy-fieldset">
-              <legend>정답 판정</legend>
-              {(['strict', 'casual'] as const).map((policy) => (
-                <label key={policy}>
-                  <input
-                    type="radio"
-                    name="answer-policy"
-                    value={policy}
-                    checked={languageSettings.answerPolicy === policy}
-                    onChange={() => updateLanguageSettings({ answerPolicy: policy })}
-                  />
-                  <span>
-                    <strong>{getAnswerPolicyLabel(policy, languageSettings.uiLocale)}</strong>
-                    <small>{answerPolicyDescription(policy)}</small>
-                  </span>
+                <label>난이도
+                  <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as DifficultyId)} data-testid="difficulty-select">
+                    {Object.keys(DIFFICULTIES).map((id) => (
+                      <option key={id} value={id}>{getDifficultyMenuLabel(id as DifficultyId)}</option>
+                    ))}
+                  </select>
                 </label>
-              ))}
-            </fieldset>
+              </div>
 
-            <div className={`language-eligibility geo-eligibility${languageEligibility.totalEligible === 0 ? ' is-empty' : ''}`} role="status">
-              <strong>{getTypingLanguageLabel(languageSettings.typingLanguage, languageSettings.uiLocale)}로 {formatCount(languageEligibility.totalEligible)}개 출제 가능</strong>
-              <span>{candidateSummary} · 전체 {formatCount(languageEligibility.total)}개 중 {formatCount(languageEligibility.excluded)}개 제외</span>
-              {languageEligibility.totalEligible === 0 && (
-                <>
-                  <p>선택한 언어의 검증된 지명이 이 지역에 없습니다.</p>
-                  <button type="button" onClick={() => updateLanguageSettings({ typingLanguage: 'ko' })}>한국어로 변경</button>
-                </>
+              {availableTypes.length > 1 && (
+                <fieldset className="geo-type-fieldset">
+                  <legend>출제할 지명 종류</legend>
+                  <div className="type-chip-grid">
+                    {availableTypes.map((type) => (
+                      <label key={type}>
+                        <input type="checkbox" checked={includedTypes.includes(type)} onChange={() => toggleType(type)} />
+                        <span>{getFeatureTypeLabel(type, selectedCountry?.countryCode)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               )}
-            </div>
 
-            {availableTypes.length > 1 && (
-              <fieldset className="geo-type-fieldset">
-                <legend>출제할 지명 종류</legend>
-                <div className="type-chip-grid">
-                  {availableTypes.map((type) => (
-                    <label key={type}>
-                      <input type="checkbox" checked={includedTypes.includes(type)} onChange={() => toggleType(type)} />
-                      <span>{getFeatureTypeLabel(type, selectedCountry?.countryCode)}</span>
+              <fieldset>
+                <legend>타이핑 언어</legend>
+                <div className="geo-language-grid" role="radiogroup" aria-label="타이핑 언어">
+                  {languageOptions.map((option) => (
+                    <label key={option.typingLanguage} className={!option.enabled ? 'is-disabled' : ''}>
+                      <input
+                        type="radio"
+                        name="typing-language"
+                        value={option.typingLanguage}
+                        checked={languageSettings.typingLanguage === option.typingLanguage}
+                        disabled={!option.enabled}
+                        onChange={() => updateLanguageSettings({ typingLanguage: option.typingLanguage })}
+                      />
+                      <span>{getTypingLanguageLabel(option.typingLanguage, languageSettings.uiLocale)}</span>
+                      {!option.enabled && option.reason && <small>{option.reason}</small>}
                     </label>
                   ))}
                 </div>
               </fieldset>
+
+              <fieldset className="answer-policy-fieldset">
+                <legend>정답 판정</legend>
+                {(['strict', 'casual'] as const).map((policy) => (
+                  <label key={policy}>
+                    <input
+                      type="radio"
+                      name="answer-policy"
+                      value={policy}
+                      checked={languageSettings.answerPolicy === policy}
+                      onChange={() => updateLanguageSettings({ answerPolicy: policy })}
+                    />
+                    <span>
+                      <strong>{getAnswerPolicyLabel(policy, languageSettings.uiLocale)}</strong>
+                      <small>{answerPolicyDescription(policy)}</small>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+
+              <div className="geo-scope-row">
+                <label>화면 언어
+                  <select
+                    value={languageSettings.uiLocale}
+                    onChange={(event) => updateLanguageSettings({ uiLocale: event.target.value as UiLocale })}
+                    aria-label="UI 언어"
+                  >
+                    <option value="ko">한국어</option>
+                    <option value="en">English</option>
+                  </select>
+                </label>
+              </div>
+              <label className="geo-motion-toggle">
+                <input type="checkbox" checked={reducedMotion} onChange={toggleReducedMotion} />
+                <span>화면 움직임 줄이기</span>
+              </label>
+            </div>
+          </details>
+
+          {selectedRoot && includedTypes.length > 0 && languageEligibility.totalEligible === 0 && (
+            <div className="geo-eligibility" role="status">
+              <p>이 지역에는 {getTypingLanguageLabel(languageSettings.typingLanguage, languageSettings.uiLocale)}로 확인된 지명이 없습니다.</p>
+              {languageSettings.typingLanguage !== 'ko' && (
+                <button type="button" className="button secondary" onClick={() => updateLanguageSettings({ typingLanguage: 'ko' })}>한국어로 변경</button>
+              )}
+            </div>
+          )}
+
+          <section aria-labelledby="region-title">
+            <h2 id="region-title">지역 선택</h2>
+            <label className="geo-country-search">
+              <span className="sr-only">국가 검색</span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="나라 이름 검색"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </label>
+            {!searchQuery.trim() && (
+              <div className="geo-chips geo-continent-grid" role="group" aria-label="대륙">
+                {worldFeature && (
+                  <button
+                    type="button"
+                    className={selectedRoot?.id === WORLD_SCOPE_FEATURE_ID ? 'is-selected' : ''}
+                    aria-pressed={selectedRoot?.id === WORLD_SCOPE_FEATURE_ID}
+                    onClick={() => { setPreset(null); chooseFeature(worldFeature); }}
+                    data-scope-kind="world"
+                  >세계</button>
+                )}
+                {continents.map((continent) => (
+                  <button
+                    type="button"
+                    key={continent.id}
+                    className={continent.id === activeContinent?.id ? 'is-selected' : ''}
+                    aria-pressed={continent.id === activeContinent?.id}
+                    onClick={() => { setPreset(null); chooseFeature(continent); }}
+                    data-continent-id={continent.id}
+                  >{getFeatureDisplayName(continent, languageSettings.uiLocale)}</button>
+                ))}
+              </div>
             )}
 
-            <div className="scope-row geo-scope-row">
-              <label>문제 수
-                <select value={questionCount} onChange={(event) => setQuestionCount(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
-                  <option value="3">3</option>
-                  <option value="5">5</option>
-                  <option value="10">10</option>
-                  <option value="all">전체</option>
-                </select>
-              </label>
-              <label>난이도
-                <select value={difficulty} onChange={(event) => setDifficulty(event.target.value as DifficultyId)} data-testid="difficulty-select">
-                  {Object.keys(DIFFICULTIES).map((id) => (
-                    <option key={id} value={id}>{getDifficultyMenuLabel(id as DifficultyId)}</option>
+            {!selectedRoot && !searchQuery.trim() && (
+              <div className="geo-popular-countries">
+                <h3>추천 나라</h3>
+                <div className="geo-chips">
+                  {recommendedCountries.map((country) => (
+                    <button
+                      key={country.id}
+                      type="button"
+                      onClick={() => chooseCountry(country)}
+                      onPointerEnter={() => setHoveredFeature(country)}
+                      onPointerLeave={() => setHoveredFeature(null)}
+                      data-country-id={country.id}
+                    >{getFeatureDisplayName(country, languageSettings.uiLocale)}</button>
                   ))}
-                </select>
-              </label>
-            </div>
-            <div className="preference-row geo-preference-row">
-              <span className="geo-silent-note" role="note"><i aria-hidden="true">♪</i><span><strong>사운드 없음</strong><small>현재 버전은 무음으로 플레이됩니다</small></span></span>
-              <button type="button" className="preference-toggle" aria-pressed={reducedMotion} onClick={toggleReducedMotion}>모션 감소 {reducedMotion ? '켬' : '끔'}</button>
-            </div>
-          </section>
-        )}
+                </div>
+              </div>
+            )}
 
-        <div className="start-settings-summary geo-start-summary" aria-live="polite">
-          <span>언어 <strong>{getTypingLanguageLabel(languageSettings.typingLanguage, languageSettings.uiLocale)}</strong></span>
-          <span>판정 <strong>{getAnswerPolicyLabel(languageSettings.answerPolicy, languageSettings.uiLocale)}</strong></span>
-          <span>난이도 <strong>{getDifficultyMenuLabel(difficulty)}</strong></span>
+            {(activeContinent || searchQuery.trim()) && (
+              <div className="geo-country-results">
+                <h3>{searchQuery.trim() ? '검색 결과' : `${getFeatureDisplayName(activeContinent!, languageSettings.uiLocale)} 국가`} {visibleCountries.length}</h3>
+                <div className="geo-country-list" data-testid="country-list">
+                  {visibleCountries.length === 0 && <p className="geo-empty-message">검색 결과가 없습니다.</p>}
+                  {visibleCountries.map((country) => (
+                    <button
+                      type="button"
+                      key={country.id}
+                      className={country.id === selectedCountry?.id ? 'is-selected' : ''}
+                      onClick={() => chooseCountry(country)}
+                      onPointerEnter={() => setHoveredFeature(country)}
+                      onPointerLeave={() => setHoveredFeature(null)}
+                      data-country-id={country.id}
+                    >{getFeatureDisplayName(country, languageSettings.uiLocale)}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
         </div>
 
-        <footer className="scope-actions geo-scope-actions">
-          <button type="button" className="button ghost" disabled={!selectedRoot} onClick={goBack}>상위 단계</button>
-          <button type="button" className="button ghost" disabled={!selectedRoot} onClick={() => resetSelection()}>선택 취소</button>
+        <footer className="geo-scope-actions">
+          {selectedRoot && <button type="button" className="button ghost" onClick={() => resetSelection()}>선택 취소</button>}
           <button type="button" className="button primary geo-start-button" disabled={!selectedRoot || candidates.length === 0} onClick={start} data-testid="start-game">
-            <span>{selectedRoot ? `${formatCount(candidates.length)}문제 시작` : '출발 지역 선택'}</span><b aria-hidden="true">↗</b>
+            {!selectedRoot ? '지역을 선택하세요' : candidates.length === 0 ? '출제할 지명이 없습니다' : `${formatCount(candidates.length)}문제 시작`}
           </button>
         </footer>
 
         {debug && !visualQualityEligible && (
           <div className="test-provider-warning" role="status">
-            <strong>DEV TEST RENDERER</strong>
+            <strong>개발용 테스트 지도</strong>
             <span>기능 검사용 지도입니다. 실제 지도 품질 검수에는 사용할 수 없습니다.</span>
           </div>
         )}
       </aside>
 
-      <div className="map-help geo-map-help" aria-label="지도 조작 안내">
-        <span><b>드래그</b> 지구 회전</span>
+      <div className="geo-map-help" aria-label="지도 조작 안내">
+        <span><b>드래그</b> 회전</span>
         <span><b>휠/핀치</b> 확대</span>
         <span><b>클릭</b> 지역 선택</span>
         <span><b>ESC</b> 뒤로</span>
       </div>
-      <div className="geo-map-caption" aria-hidden="true"><span>EARTH / DISCOVER</span><i /></div>
     </main>
   );
 }

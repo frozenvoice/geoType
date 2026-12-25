@@ -5,11 +5,17 @@ import { expect, test } from './deterministic-test.js';
 const testUrl = '/?mapProvider=test&renderer=dom&e2e=1&debug=1';
 const KOREA_ID = 'natural-earth:country:KOR';
 
+async function openSettings(page) {
+  await page.locator('.start-settings-summary').click();
+  await expect(page.getByTestId('difficulty-select')).toBeVisible();
+}
+
 async function openMenu(page) {
   await page.goto(testUrl);
   await expect(page.getByTestId('selected-country-name')).toHaveText('출발 지역을 선택하세요', { timeout: 20_000 });
   await expect(page.locator('.simple-map')).toBeVisible();
   await expect(page.getByTestId('map-debug-status')).toContainText('simple');
+  await openSettings(page);
 }
 
 async function selectKorea(page) {
@@ -155,14 +161,14 @@ test('진행 중 일시정지는 타이머를 보존하고 복귀 후 게임을 
   await page.getByRole('button', { name: '일시 정지' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('항해 일시 정지');
+  await expect(dialog).toContainText('일시 정지');
   // The click can race one final animation-frame tick. Sample only after the
   // modal is visible, then assert that the paused value stays frozen.
   const pausedTime = await timer.textContent();
   await page.waitForTimeout(350);
   await expect(timer).toHaveText(pausedTime ?? '');
 
-  await dialog.getByRole('button', { name: '항해 계속하기' }).click();
+  await dialog.getByRole('button', { name: '계속하기' }).click();
   await expect(dialog).toBeHidden();
   await expect(answer).toBeEnabled();
   await expect(page.locator('.phase-chip.playing')).toHaveText('입력 중');
@@ -202,15 +208,16 @@ test('결과 화면은 각 문제를 복습하고 저장한 로컬 기록을 다
   await expect(review.locator('.review-row')).toHaveCount(1);
   await expect(review.locator('.review-row')).toContainText('대한민국');
 
-  await page.getByLabel('항해 기록에 이름 남기기').fill('explorer');
+  await page.getByLabel('기록에 남길 이름').fill('explorer');
   await page.getByRole('button', { name: '기록 저장' }).click();
-  await expect(page.getByText('항해 기록이 저장되었습니다.')).toBeVisible();
+  await expect(page.getByText('기록을 저장했습니다.')).toBeVisible();
   await expect(page.locator('.leaderboard-table tbody tr').filter({ hasText: 'explorer' })).toBeVisible();
 
   // A reload returns to the menu, so start the same partition again and verify
   // that the persisted row is loaded by the result ranking.
   await page.reload();
   await expect(page.getByTestId('selected-country-name')).toHaveText('출발 지역을 선택하세요', { timeout: 20_000 });
+  await openSettings(page);
   await selectKorea(page);
   await chooseQuestionType(page, '국가');
   await start(page);

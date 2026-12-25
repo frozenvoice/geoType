@@ -68,7 +68,7 @@ export function LeaderboardTable({ repository, query, highlightId = null, allowC
             <tbody>
               {entries.map((entry, index) => (
                 <tr key={entry.id} className={entry.id === highlightId ? 'is-current' : undefined}>
-                  <td><span className={`rank-badge rank-${index + 1}`}>{String(index + 1).padStart(2, '0')}</span></td>
+                  <td><span className={`rank-badge rank-${index + 1}`}>{index + 1}</span></td>
                   <th scope="row">{entry.nickname}{entry.id === highlightId && <small>{uiLocale === 'ko' ? '나' : 'You'}</small>}</th>
                   <td>{entry.score.toLocaleString(uiLocale === 'ko' ? 'ko-KR' : 'en-US')}</td>
                   <td>{Math.round(entry.accuracy)}%</td>
@@ -80,8 +80,7 @@ export function LeaderboardTable({ repository, query, highlightId = null, allowC
         </div>
       ) : (
         <div className="empty-state">
-          <span className="empty-orbit" aria-hidden="true">◎</span>
-          <strong>{uiLocale === 'ko' ? '아직 등록된 항해 기록이 없습니다.' : 'No expedition records yet.'}</strong>
+          <strong>{uiLocale === 'ko' ? '아직 저장된 기록이 없습니다.' : 'No saved records yet.'}</strong>
           <p>{uiLocale === 'ko' ? '첫 번째 기록의 주인공이 되어 보세요.' : 'Be the first to record a run.'}</p>
         </div>
       )}

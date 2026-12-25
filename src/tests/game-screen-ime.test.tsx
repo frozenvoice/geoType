@@ -211,8 +211,30 @@ describe('GameScreen IME integration', () => {
     expect(useGameStore.getState()).toMatchObject({
       phase: 'resolving-miss',
       missCount: 1,
-      lastMissReason: 'wrong',
+      lastMissReason: 'skipped',
     });
     expect(screen.getByRole('status')).toHaveTextContent('강남구');
+    expect(screen.getByRole('status')).not.toHaveTextContent('오답');
+  });
+
+  it('keeps a missed answer up until Enter, ignoring the key press that ended the question', () => {
+    setQuestionPhase('playing');
+    render(<GameScreen audio={audio} />);
+    const input = screen.getByRole('textbox', { name: '목표 지명 입력' });
+    fireEvent.input(input, { target: { value: '서초구' } });
+
+    const now = vi.spyOn(performance, 'now');
+    const base = performance.now();
+    now.mockReturnValue(base);
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(useGameStore.getState()).toMatchObject({ phase: 'resolving-miss', lastMissReason: 'wrong' });
+
+    now.mockReturnValue(base + 100);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(useGameStore.getState().phase).toBe('resolving-miss');
+
+    now.mockReturnValue(base + 600);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(useGameStore.getState().phase).not.toBe('resolving-miss');
   });
 });
