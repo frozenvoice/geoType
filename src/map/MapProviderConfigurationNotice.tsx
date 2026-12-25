@@ -9,7 +9,6 @@ export function MapProviderConfigurationNotice({
 }: MapProviderConfigurationNoticeProps) {
   return (
     <section className="map-provider-notice" role="alert" aria-labelledby="map-provider-title">
-      <p className="map-provider-notice__eyebrow">MAP CONFIGURATION</p>
       <h2 id="map-provider-title">{resolution.title}</h2>
       <p>{resolution.message}</p>
       <dl>

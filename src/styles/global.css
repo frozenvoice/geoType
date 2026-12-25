@@ -1,33 +1,67 @@
+/* Self-hosted: the page must not ask an outside font service for anything. */
+@font-face {
+  font-family: 'Do Hyeon';
+  font-display: swap;
+  src: url('@fontsource/do-hyeon/files/do-hyeon-korean-400-normal.woff2') format('woff2');
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: 'Do Hyeon';
+  font-display: swap;
+  src: url('@fontsource/do-hyeon/files/do-hyeon-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+2010-2027;
+}
+
 :root {
-  font-family: Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #f5fbff;
-  background: #050b18;
+  /* Never name a Latin-only family (Consolas, ui-monospace) for UI text: Korean
+     Windows then draws the Hangul in a bitmap font. Use tabular-nums for digits. */
+  --font-ui: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Sign lettering for place names and headings, 18px and up only. */
+  --font-sign: 'Do Hyeon', var(--font-ui);
+
+  /* Type scale. 12px is the floor. */
+  --text-xs: .75rem;
+  --text-sm: .8125rem;
+  --text-md: .875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+
+  /* Korean road sign paint: green plate, white lettering, lane yellow, asphalt.
+     The green plate is reserved for place names; everything else stays plain. */
+  --sign: #00693c;
+  --lane: #ffc800;
+  --bg: #d3e2e8;
+  --surface: #fff;
+  --surface-raised: #eef2f1;
+  --surface-hover: #e0e7e5;
+  --selected: #dcebe3;
+  --line: #d3dad7;
+  --line-strong: #7f8b87;
+  --text: #1f2523;
+  --muted: #56625d;
+  --accent: #00693c;
+  --danger: #b3122a;
+  --shadow: 0 2px 10px rgba(31, 37, 35, .22);
+  --radius-sign: 1rem;
+  --radius-md: .375rem;
+
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
 }
 
 * { box-sizing: border-box; }
+h1, h2 { font-family: var(--font-sign); font-weight: 400; }
 html, body, #root { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
-body { min-height: 100dvh; overflow: hidden; }
-button, input { font: inherit; }
+body { min-height: 100dvh; overflow: hidden; word-break: keep-all; overflow-wrap: break-word; }
+button, input, select { font: inherit; }
 button { color: inherit; }
-button, [role="button"] { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
-::selection { color: #06121e; background: #63f5cc; }
-
-.boot-screen {
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  gap: 0.6rem;
-  padding: 2rem;
-  text-align: center;
-  background: radial-gradient(circle at 50% 45%, #12355b 0, #071327 35%, #030713 75%);
-}
-
-.boot-screen h1 { margin: 0; font-size: clamp(3rem, 11vw, 8rem); letter-spacing: -0.07em; }
-.boot-screen p { margin: 0; color: #a5c2d6; }
-.boot-screen .eyebrow { color: #5de4d0; letter-spacing: 0.24em; font-size: 0.72rem; }
+button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+::selection { color: var(--text); background: var(--lane); }
 
 .sr-only {
   position: absolute;

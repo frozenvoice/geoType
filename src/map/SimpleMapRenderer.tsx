@@ -55,19 +55,19 @@ export function SimpleMapRenderer({ features, target, targetName, mode, visited,
       <div className="simple-map-notice"><span>간단 지도 · 3D·도로 미지원</span><button type="button" onClick={onRetry}>3D 지도 다시 연결</button></div>
       <div className="simple-map-viewport">
         <svg viewBox={viewBox} aria-label={mode === 'question' ? '표시된 목표 위치' : '국가와 방문 위치 지도'}>
-          <rect x="-1000" y="-1000" width="3000" height="3000" fill="#152e40" />
+          <rect x="-1000" y="-1000" width="3000" height="3000" fill="#a9cddb" />
           {countries.map(({ feature, path }) => <path key={feature.id} d={path}
             className={feature.id === target?.id ? 'simple-country is-target' : 'simple-country'}
             vectorEffect="non-scaling-stroke"
             onClick={mode === 'browse' ? () => onSelect(feature) : undefined}>
             {mode !== 'question' && <title>{feature.localizedNames.ko ?? feature.name}</title>}
           </path>)}
-          {visited.map(({ feature, result }) => <circle key={feature.id} cx={feature.centroid[0] + 180} cy={90 - feature.centroid[1]} r={viewWidth * 0.006} fill={result === 'correct' ? '#52dfbd' : '#fa8585'} />)}
+          {visited.map(({ feature, result }) => <circle key={feature.id} cx={feature.centroid[0] + 180} cy={90 - feature.centroid[1]} r={viewWidth * 0.006} fill={result === 'correct' ? '#00693c' : '#b3122a'} />)}
           {target?.geometry.type === 'Point' && <g>
-            <circle cx={cx + 180} cy={90 - cy} r={viewWidth * 0.023} fill="#f9ce7044" />
-            <circle cx={cx + 180} cy={90 - cy} r={viewWidth * 0.009} fill="#f9ce70" />
+            <circle cx={cx + 180} cy={90 - cy} r={viewWidth * 0.023} fill="#1f252333" />
+            <circle cx={cx + 180} cy={90 - cy} r={viewWidth * 0.009} fill="#1f2523" />
           </g>}
-          {target && mode === 'reveal' && <text x={cx + 180} y={90 - cy - viewHeight * 0.08} textAnchor="middle" fill="white" fontSize={viewWidth * 0.035} stroke="#102132" strokeWidth={viewWidth * 0.005} paintOrder="stroke">{targetName ?? target.localizedNames.ko ?? target.name}</text>}
+          {target && mode === 'reveal' && <text x={cx + 180} y={90 - cy - viewHeight * 0.08} textAnchor="middle" fill="#00502d" fontSize={viewWidth * 0.035} stroke="#ffffff" strokeWidth={viewWidth * 0.005} paintOrder="stroke">{targetName ?? target.localizedNames.ko ?? target.name}</text>}
         </svg>
       </div>
       <small className="simple-map-attribution">국가 경계: Natural Earth · Public domain</small>

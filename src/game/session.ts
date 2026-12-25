@@ -48,7 +48,7 @@ export function createGameSession(
 
   const session: GameSession = {
     id: `scope:${root.id}:${types}:${filters}`,
-    titleKo: `${root.localizedNames.ko ?? root.name} · 맞춤 범위`,
+    titleKo: root.localizedNames.ko ?? root.name,
     dataVersion,
     root,
     scope,

@@ -118,6 +118,96 @@ function boundsAcrossAntimeridian(feature: GeoFeature): GeoBounds {
   return [longitudes[gapStartIndex + 1]!, south, longitudes[gapStartIndex]! + 360, north];
 }
 
+type FramedPart = { bounds: GeoBounds; area: number };
+
+/** Share of the land the main part needs before the outlying rest is left out of frame. */
+const MAIN_PART_AREA_SHARE = 0.8;
+
+function boundsGap(first: GeoBounds, second: GeoBounds) {
+  return Math.max(
+    first[0] - second[2],
+    second[0] - first[2],
+    first[1] - second[3],
+    second[1] - first[3],
+    0,
+  );
+}
+
+function mergeBounds(first: GeoBounds, second: GeoBounds): GeoBounds {
+  return [
+    Math.min(first[0], second[0]),
+    Math.min(first[1], second[1]),
+    Math.max(first[2], second[2]),
+    Math.max(first[3], second[3]),
+  ];
+}
+
+function ringArea(ring: readonly (readonly number[])[]) {
+  let doubled = 0;
+  for (let index = 0; index < ring.length; index += 1) {
+    const [x1 = 0, y1 = 0] = ring[index]!;
+    const [x2 = 0, y2 = 0] = ring[(index + 1) % ring.length]!;
+    doubled += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(doubled / 2);
+}
+
+/**
+ * Bounds of the land a player recognises as the place. Norway's bbox reaches an
+ * island near Antarctica, and framing all of it leaves Norway off screen. Parts
+ * join the largest one while they lie close to it; the rest is dropped only when
+ * what remains is nearly all of the land, so scattered island nations stay whole.
+ */
+function mainPartBounds(feature: GeoFeature): GeoBounds {
+  const whole = boundsAcrossAntimeridian(feature);
+  if (feature.geometry.type !== 'MultiPolygon' || feature.featureType === 'continent') return whole;
+
+  const crossesAntimeridian = whole[2] > 180;
+  const parts: FramedPart[] = feature.geometry.coordinates.flatMap((polygon) => {
+    const ring = polygon[0];
+    if (!ring || ring.length === 0) return [];
+    const longitudes = ring.map(([longitude]) => (
+      crossesAntimeridian && longitude < whole[0] ? longitude + 360 : longitude
+    ));
+    const latitudes = ring.map(([, latitude]) => latitude);
+    const south = Math.min(...latitudes);
+    const north = Math.max(...latitudes);
+    return [{
+      bounds: [Math.min(...longitudes), south, Math.max(...longitudes), north] as GeoBounds,
+      area: ringArea(ring) * Math.cos((((south + north) / 2) * Math.PI) / 180),
+    }];
+  }).sort((first, second) => second.area - first.area);
+
+  const largest = parts.shift();
+  if (!largest) return whole;
+  const totalArea = parts.reduce((sum, part) => sum + part.area, largest.area);
+  const reach = Math.min(8, Math.max(2, Math.max(
+    largest.bounds[2] - largest.bounds[0],
+    largest.bounds[3] - largest.bounds[1],
+  ) * 0.25));
+  // Distance is measured to each joined part, not to their combined box: the box
+  // around the lower 48 and Alaska would otherwise reach all the way to Hawaii.
+  const main = [largest];
+  for (let index = 0; index < main.length; index += 1) {
+    const joined = main[index]!;
+    for (let rest = parts.length - 1; rest >= 0; rest -= 1) {
+      if (boundsGap(joined.bounds, parts[rest]!.bounds) > reach) continue;
+      main.push(...parts.splice(rest, 1));
+    }
+  }
+  const mainArea = main.reduce((sum, part) => sum + part.area, 0);
+  if (mainArea < totalArea * MAIN_PART_AREA_SHARE) return whole;
+  const bounds = main.map((part) => part.bounds).reduce(mergeBounds);
+  // The marker and the answer label sit on the centroid, so it must stay in frame.
+  const [centroidLongitude, latitude] = feature.centroid;
+  const longitude = crossesAntimeridian && centroidLongitude < whole[0]
+    ? centroidLongitude + 360
+    : centroidLongitude;
+  const centroidInFrame = longitude >= bounds[0] && longitude <= bounds[2]
+    && latitude >= bounds[1] && latitude <= bounds[3];
+  return centroidInFrame ? bounds : whole;
+}
+
 function hasArea(feature: GeoFeature) {
   return feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon';
 }
@@ -241,7 +331,7 @@ export function createFeatureCameraPlan(
   if (hasArea(feature) || isLinear(feature)) {
     return {
       method: 'fitBounds',
-      bounds: expandBounds(boundsAcrossAntimeridian(feature), boundsExpansion(feature)),
+      bounds: expandBounds(mainPartBounds(feature), boundsExpansion(feature)),
       padding,
       maxZoom: maxZoomForFeature(feature),
       pitch: pitchForFeature(feature),

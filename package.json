@@ -28,6 +28,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run geodata:validate && npm run build"
   },
   "dependencies": {
+    "@fontsource/do-hyeon": "^5.3.1",
     "maplibre-gl": "6.4.1",
     "pmtiles": "^4.4.1",
     "react": "^19.1.0",

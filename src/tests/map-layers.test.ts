@@ -11,6 +11,7 @@ import {
   createTargetLayerSpecifications,
   createTargetNameExclusionFilter,
   defaultLabelHidingStrategy,
+  showsPlaceDetail,
   deriveInteractiveLayerIds,
   MAP_LAYER_IDS,
   MAP_SOURCE_IDS,
@@ -185,6 +186,40 @@ describe('map geometry and label layers', () => {
     expect(rules[0]).toMatchObject({ action: 'hide-target-name' });
     expect(rules[0]?.targetNames).toEqual(expect.arrayContaining(['강남구', 'Gangnam-gu', '강남']));
     expect(createTargetNameExclusionFilter(rules[0]?.targetNames ?? [])).not.toBeNull();
+  });
+
+  it('keeps cities off the map only when the target is a country', () => {
+    const styleLayers = [
+      { id: 'place', type: 'symbol', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'] } },
+      { id: 'airport', type: 'symbol', 'source-layer': 'aerodrome_label', layout: { 'text-field': ['get', 'name'] } },
+      { id: 'sea', type: 'symbol', 'source-layer': 'water_name', layout: { 'text-field': ['get', 'name'] } },
+    ];
+    const country = { ...district, featureType: 'country' as const };
+    for (const mode of ['question', 'reveal'] as const) {
+      const [place, airport, sea] = defaultLabelHidingStrategy({ mode, difficulty: 'normal', target: country, styleLayers });
+      expect(place).toMatchObject({ countriesOnly: true });
+      expect(airport).toMatchObject({ action: 'hide' });
+      expect(sea?.action).not.toBe('hide');
+      expect(sea?.countriesOnly).toBeUndefined();
+
+      const cityRules = defaultLabelHidingStrategy({ mode, difficulty: 'normal', target: district, styleLayers });
+      expect(cityRules.every((rule) => rule.action !== 'hide' && !rule.countriesOnly)).toBe(true);
+    }
+    expect(showsPlaceDetail('browse', country)).toBe(true);
+  });
+
+  it('masks the basemap copy of the answer on reveal but keeps its own label', () => {
+    const rules = defaultLabelHidingStrategy({
+      mode: 'reveal',
+      difficulty: 'normal',
+      target: district,
+      styleLayers: [
+        { id: 'place', type: 'symbol', 'source-layer': 'place', layout: { 'text-field': ['get', 'name'] } },
+        { id: MAP_LAYER_IDS.targetLabel, type: 'symbol', layout: { 'text-field': ['get', 'name'] } },
+      ],
+    });
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toMatchObject({ layerId: 'place', action: 'hide-target-name' });
   });
 
   it('does not mix basemap countries or game-country overlays into generic selection', () => {

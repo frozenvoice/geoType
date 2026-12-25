@@ -120,6 +120,7 @@ test('local MapLibre renderer preserves globe, camera, hover, selection and Kore
   await waitForMapFrame(page);
   await page.screenshot({ path: testInfo.outputPath('selected.png') });
 
+  await page.locator('.start-settings-summary').click();
   const types = page.locator('.geo-type-fieldset');
   const checkboxes = types.getByRole('checkbox');
   for (let index = 0; index < await checkboxes.count(); index += 1) {
@@ -204,11 +205,12 @@ for (const { name, search, id, centroid, locator } of [
     page.on('pageerror', (error) => errors.push(error.message));
     await openLocalMap(page);
 
-    await page.getByPlaceholder('한국어, English, ISO 코드').fill(search);
+    await page.getByLabel('국가 검색').fill(search);
     await page.getByTestId('country-list').getByRole('button', { name: new RegExp(search) }).first().click();
     await expect(page.getByTestId('selected-country-name')).toHaveText(name);
 
-    const types = page.locator('.geo-type-fieldset');
+    await page.locator('.start-settings-summary').click();
+  const types = page.locator('.geo-type-fieldset');
     const checkboxes = types.getByRole('checkbox');
     for (let index = 0; index < await checkboxes.count(); index += 1) {
       const checkbox = checkboxes.nth(index);

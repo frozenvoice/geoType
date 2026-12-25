@@ -1,5 +1,4 @@
 type ResourceLoadErrorScreenProps = {
-  eyebrow?: string;
   title: string;
   message: string;
   resourceType: string;
@@ -10,7 +9,6 @@ type ResourceLoadErrorScreenProps = {
 };
 
 export function ResourceLoadErrorScreen({
-  eyebrow = 'RESOURCE LOAD ERROR',
   title,
   message,
   resourceType,
@@ -22,7 +20,6 @@ export function ResourceLoadErrorScreen({
   return (
     <main className="resource-error-screen">
       <section className="resource-error-card" role="alert" aria-labelledby="resource-error-title">
-        <p className="eyebrow">{eyebrow}</p>
         <h1 id="resource-error-title">{title}</h1>
         <p className="provider-lead">{message}</p>
         <dl className="resource-error-details">

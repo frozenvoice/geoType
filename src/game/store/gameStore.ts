@@ -20,13 +20,16 @@ export type GamePhase =
   | 'paused'
   | 'finished';
 
+/** Asking for the answer counts as a miss, but it is not a wrong answer. */
+export type MissReason = 'wrong' | 'timeout' | 'skipped';
+
 export type QuestionResult = {
   featureId: string;
   result: 'correct' | 'miss';
   remainingMs: number;
   responseMs: number;
   hintCount: number;
-  missReason: 'wrong' | 'timeout' | null;
+  missReason: MissReason | null;
 };
 
 export type VisitedFeature = {
@@ -66,7 +69,7 @@ export type GameState = {
   currentHints: number;
   totalHints: number;
   questionResolved: boolean;
-  lastMissReason: 'wrong' | 'timeout' | null;
+  lastMissReason: MissReason | null;
   muted: boolean;
   reducedMotion: boolean;
   resumeNotice: boolean;
@@ -79,7 +82,7 @@ export type GameState = {
   startQuestion: (now?: number) => void;
   tick: (now: number) => number;
   useHint: () => void;
-  resolveQuestion: (result: 'correct' | 'miss' | 'timeout', now?: number) => boolean;
+  resolveQuestion: (result: 'correct' | 'miss' | 'timeout' | 'skipped', now?: number) => boolean;
   advanceQuestion: (now?: number) => void;
   pause: (fromVisibility?: boolean, now?: number) => void;
   resume: (now?: number) => void;
@@ -240,7 +243,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           hintCount: state.currentHints,
         })
       : 0;
-    const missReason = correct ? null : timedOut ? 'timeout' : 'wrong';
+    const missReason = correct ? null : timedOut ? 'timeout' : result === 'skipped' ? 'skipped' : 'wrong';
     set({
       phase: correct ? 'resolving-correct' : 'resolving-miss',
       questionResolved: true,

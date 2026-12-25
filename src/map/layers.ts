@@ -66,6 +66,8 @@ export type MapStyleLayer = {
 export type LabelLayerRule = {
   layerId: string;
   action: 'show' | 'hide' | 'hide-target-name';
+  /** Keep only country and continent names of a mixed place layer. */
+  countriesOnly?: boolean;
   targetNames?: string[];
 };
 
@@ -95,14 +97,28 @@ function isTextLabel(layer: MapStyleLayer) {
   return layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined;
 }
 
+/** Whether cities and towns belong on the map for this target. */
+export function showsPlaceDetail(mode: MapMode, target: GeoFeature | null | undefined): boolean {
+  if (mode === 'browse') return true;
+  return Boolean(target) && target?.featureType !== 'country' && target?.featureType !== 'continent';
+}
+
 export const defaultLabelHidingStrategy: LabelHidingStrategy = ({
   mode,
   target,
   answerNames,
   styleLayers,
 }) => {
-  const labels = styleLayers.filter(isTextLabel);
-  if (mode === 'browse' || mode === 'reveal') {
+  // The game's own answer label carries the target's name on purpose.
+  const labels = styleLayers.filter((layer) => isTextLabel(layer) && layer.id !== MAP_LAYER_IDS.targetLabel);
+  // A city name inside the highlighted country gives the country away, so only
+  // neighbouring countries and waters stay as context for such a question.
+  const coarse = !showsPlaceDetail(mode, target);
+  const isPointDetail = (layer: MapStyleLayer) =>
+    coarse && ['poi', 'aerodrome_label'].includes(layer['source-layer'] ?? '');
+  const countriesOnly = (layer: MapStyleLayer) =>
+    (coarse && layer['source-layer'] === 'place' ? { countriesOnly: true } : {});
+  if (mode === 'browse') {
     return labels.map((layer) => ({ layerId: layer.id, action: 'show' }));
   }
 
@@ -110,15 +126,23 @@ export const defaultLabelHidingStrategy: LabelHidingStrategy = ({
     ...normalizedNames(target),
     ...(answerNames ?? []).map((name) => name.normalize('NFC').trim()).filter(Boolean),
   ]));
-  // Hiding an entire POI/locality layer also removes the surrounding context
-  // that makes the geography question meaningful. Every difficulty therefore
-  // masks only names belonging to the current feature.
-  return labels.map((layer) => ({
-    layerId: layer.id,
-    action: 'hide-target-name' as const,
-    targetNames,
-  }));
+  // The reveal draws the answer with its own label, so the basemap's copy of the
+  // name stays masked there too instead of doubling up next to it.
+  // For a city-level question the surrounding localities are what makes the
+  // geography meaningful, so every difficulty masks only the target's names.
+  return labels.map((layer) => (isPointDetail(layer)
+    ? { layerId: layer.id, action: 'hide' as const }
+    : {
+        layerId: layer.id,
+        action: 'hide-target-name' as const,
+        targetNames,
+        ...countriesOnly(layer),
+      }));
 };
+
+export const COUNTRY_LABEL_FILTER: unknown[] = [
+  'in', ['get', 'class'], ['literal', ['country', 'continent']],
+];
 
 export function createTargetNameExclusionFilter(targetNames: string[]): unknown[] | null {
   const names = Array.from(new Set(
@@ -336,7 +360,7 @@ export function createCountryLayerSpecifications(
       paint: {
         // Must remain rendered for MapLibre hit testing while staying visually
         // subordinate to the basemap.
-        'fill-color': '#58e5ff',
+        'fill-color': '#00693c',
         'fill-opacity': 0.008,
       },
     },
@@ -346,7 +370,7 @@ export function createCountryLayerSpecifications(
       source: MAP_SOURCE_IDS.countries,
       filter: createNoMatchFeatureFilter(),
       paint: {
-        'line-color': '#8df4ff',
+        'line-color': '#00693c',
         'line-width': 2.6,
         'line-opacity': 0.98,
       },
@@ -357,22 +381,24 @@ export function createCountryLayerSpecifications(
       source: MAP_SOURCE_IDS.countries,
       filter: selectedFilter,
       paint: {
-        'fill-color': '#63f5cc',
-        'fill-opacity': 0.24,
-        'fill-outline-color': '#d9fff5',
+        'fill-color': '#00693c',
+        'fill-opacity': 0.3,
+        'fill-outline-color': '#00693c',
       },
     },
   ];
 }
 
 function targetColor(mode: MapMode) {
-  if (mode === 'reveal') return '#77f7c6';
-  if (mode === 'question') return '#ffcf5a';
-  return '#5ae6ff';
+  if (mode === 'reveal') return '#00693c';
+  if (mode === 'question') return '#ffc800';
+  return '#00693c';
 }
 
 export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecification[] {
   const color = targetColor(mode);
+  // Yellow roads and pale land surround the yellow target, so its edge is dark.
+  const edge = mode === 'question' ? '#1f2523' : color;
   const source = MAP_SOURCE_IDS.target;
   const polygonFilter = ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]];
   const lineFilter = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]];
@@ -385,7 +411,7 @@ export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecific
       filter: polygonFilter,
       paint: {
         'fill-color': color,
-        'fill-opacity': mode === 'reveal' ? 0.28 : 0.2,
+        'fill-opacity': mode === 'question' ? 0.6 : 0.3,
       },
     },
     {
@@ -394,10 +420,9 @@ export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecific
       source,
       filter: polygonFilter,
       paint: {
-        'line-color': color,
+        'line-color': edge,
         'line-opacity': 1,
-        'line-width': mode === 'question' ? 4 : 3,
-        'line-blur': 0.4,
+        'line-width': mode === 'question' ? 2.5 : 3,
       },
     },
     {
@@ -430,8 +455,8 @@ export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecific
       paint: {
         'circle-radius': 16,
         'circle-color': color,
-        'circle-opacity': 0.2,
-        'circle-stroke-color': color,
+        'circle-opacity': 0.45,
+        'circle-stroke-color': edge,
         'circle-stroke-width': 2,
       },
     },
@@ -443,7 +468,7 @@ export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecific
       paint: {
         'circle-radius': 7,
         'circle-color': color,
-        'circle-stroke-color': '#07111d',
+        'circle-stroke-color': mode === 'question' ? edge : '#ffffff',
         'circle-stroke-width': 2,
       },
     },
@@ -456,15 +481,17 @@ export function createTargetLayerSpecifications(mode: MapMode): MapLayerSpecific
       source: MAP_SOURCE_IDS.targetLabel,
       layout: {
         'text-field': ['get', 'name'],
-        'text-size': 18,
-        'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+        'text-size': 20,
+        'text-font': ['Noto Sans Regular'],
         'text-offset': [0, 1.35],
         'text-anchor': 'top',
         'text-allow-overlap': true,
       },
       paint: {
-        'text-color': '#eafff8',
-        'text-halo-color': '#07111d',
+        // The basemap is light, so dark letters stay legible where a dark halo
+        // would fill in the strokes of dense Hangul.
+        'text-color': '#00502d',
+        'text-halo-color': '#ffffff',
         'text-halo-width': 2,
       },
     });
@@ -481,21 +508,21 @@ export function createHoverLayerSpecifications(): MapLayerSpecification[] {
       type: 'fill',
       source,
       filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]],
-      paint: { 'fill-color': '#54dcff', 'fill-opacity': 0.12 },
+      paint: { 'fill-color': '#00693c', 'fill-opacity': 0.12 },
     },
     {
       id: MAP_LAYER_IDS.hoverOutline,
       type: 'line',
       source,
       filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]],
-      paint: { 'line-color': '#7ce8ff', 'line-width': 2.5, 'line-opacity': 0.95 },
+      paint: { 'line-color': '#00693c', 'line-width': 2.5, 'line-opacity': 0.95 },
     },
     {
       id: MAP_LAYER_IDS.hoverLine,
       type: 'line',
       source,
       filter: ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]],
-      paint: { 'line-color': '#7ce8ff', 'line-width': 4, 'line-opacity': 0.95 },
+      paint: { 'line-color': '#00693c', 'line-width': 4, 'line-opacity': 0.95 },
     },
     {
       id: MAP_LAYER_IDS.hoverPoint,
@@ -504,8 +531,8 @@ export function createHoverLayerSpecifications(): MapLayerSpecification[] {
       filter: ['==', ['geometry-type'], 'Point'],
       paint: {
         'circle-radius': 8,
-        'circle-color': '#7ce8ff',
-        'circle-stroke-color': '#07111d',
+        'circle-color': '#00693c',
+        'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 2,
       },
     },
@@ -580,8 +607,8 @@ export function createCatalogLayerSpecifications(
       filter: pointFilter,
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2, 13, 5, 17, 8],
-        'circle-color': '#8feaff',
-        'circle-stroke-color': '#07111d',
+        'circle-color': '#56625d',
+        'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 1.5,
         'circle-opacity': mode === 'question' ? 0.66 : 0.9,
       },
@@ -593,15 +620,16 @@ export function createCatalogLayerSpecifications(
       filter: catalogLabelFilter(mode, difficulty),
       layout: {
         'text-field': ['get', 'name'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 8, 12, 14, 14],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 12, 14, 14],
         'text-offset': [0, 0.9],
         'text-anchor': 'top',
         'text-optional': true,
         'text-allow-overlap': false,
       },
       paint: {
-        'text-color': '#ccecf3',
-        'text-halo-color': '#06101c',
+        'text-color': '#1f2523',
+        'text-halo-color': '#ffffff',
         'text-halo-width': 1.5,
       },
     },

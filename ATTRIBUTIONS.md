@@ -75,6 +75,7 @@ JP/KR의 제한된 native/reading/romanized country-name override는 Wikidata Q1
 | React / React DOM | UI runtime | MIT | <https://react.dev/> |
 | Zustand | client state | MIT | <https://github.com/pmndrs/zustand> |
 | Zod | runtime schema validation | MIT | <https://zod.dev/> |
+| Do Hyeon (`@fontsource/do-hyeon`) | 지명·제목 글꼴 | OFL-1.1 | Copyright 2018 The Do Hyeon Project Authors, <https://scripts.sil.org/OFL> |
 | Vite | build/dev tooling | MIT | <https://vite.dev/> |
 | Vitest | unit/component tests | MIT | <https://vitest.dev/> |
 | Playwright | browser tests | Apache-2.0 | <https://playwright.dev/> |

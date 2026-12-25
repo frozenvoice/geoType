@@ -16,6 +16,7 @@ import {
   WorldPopulatedPlacesDataError,
   type GeoCatalog,
   type GeoFeature,
+  WORLD_SCOPE_FEATURE_ID,
 } from '../geodata';
 import { selectCurrentFeature, useGameStore } from '../game/store/gameStore';
 import type { GameSession } from '../game/session';
@@ -140,10 +141,10 @@ export function App() {
   // change makes the map renderer rebuild its target layers for nothing.
   const isMenu = phase === 'menu';
   const hudPadding = useMemo(() => viewport.width <= 880
-    ? { top: isMenu ? 78 : 140, right: 22, bottom: isMenu ? Math.round(viewport.height * 0.58) : 320, left: 22 }
+    ? { top: isMenu ? 78 : 112, right: 22, bottom: isMenu ? Math.round(viewport.height * 0.58) : 305, left: 22 }
     : isMenu
-      ? { top: 96, right: 510, bottom: 90, left: 56 }
-      : { top: 80, right: 72, bottom: 340, left: 72 }, [isMenu, viewport]);
+      ? { top: 80, right: 430, bottom: 70, left: 56 }
+      : { top: 88, right: 72, bottom: 260, left: 72 }, [isMenu, viewport]);
 
   useEffect(() => {
     const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -289,7 +290,6 @@ export function App() {
   if (!providerResolution.ok) {
     return (
       <ResourceLoadErrorScreen
-        eyebrow="MAP PROVIDER CONFIGURATION"
         title={providerResolution.title}
         message={providerResolution.message}
         resourceType="지도 공급자 설정"
@@ -302,7 +302,6 @@ export function App() {
   if (catalogError) {
     return (
       <ResourceLoadErrorScreen
-        eyebrow="GEODATA CATALOG ERROR"
         title="지리 데이터를 불러오지 못했습니다"
         message={catalogError.message}
         resourceType={isCatalogResourceError(catalogError)
@@ -327,11 +326,13 @@ export function App() {
   const currentAnswer = current && activeSession
     ? activeSession.resolvedAnswers[current.id] ?? null
     : null;
-  const targetFeature = phase === 'menu'
+  const scopeTarget = phase === 'menu'
     ? selected
     : phase === 'finished'
       ? activeSession?.root ?? null
       : current;
+  // Outlining every country at once would only bury the globe.
+  const targetFeature = scopeTarget?.id === WORLD_SCOPE_FEATURE_ID ? null : scopeTarget;
 
   return (
     <div className={`app-shell app-phase-${phase}${reducedMotion ? ' is-reduced-motion' : ''}`}>
@@ -405,7 +406,6 @@ export function App() {
 
       {mapError && (
         <ResourceLoadErrorScreen
-          eyebrow="MAP RESOURCE ERROR"
           title="지도를 불러오지 못했습니다"
           message={mapError.message}
           resourceType={mapError.resourceType}
