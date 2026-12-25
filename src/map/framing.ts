@@ -196,9 +196,16 @@ function mainPartBounds(feature: GeoFeature): GeoBounds {
     }
   }
   const mainArea = main.reduce((sum, part) => sum + part.area, 0);
-  return mainArea >= totalArea * MAIN_PART_AREA_SHARE
-    ? main.map((part) => part.bounds).reduce(mergeBounds)
-    : whole;
+  if (mainArea < totalArea * MAIN_PART_AREA_SHARE) return whole;
+  const bounds = main.map((part) => part.bounds).reduce(mergeBounds);
+  // The marker and the answer label sit on the centroid, so it must stay in frame.
+  const [centroidLongitude, latitude] = feature.centroid;
+  const longitude = crossesAntimeridian && centroidLongitude < whole[0]
+    ? centroidLongitude + 360
+    : centroidLongitude;
+  const centroidInFrame = longitude >= bounds[0] && longitude <= bounds[2]
+    && latitude >= bounds[1] && latitude <= bounds[3];
+  return centroidInFrame ? bounds : whole;
 }
 
 function hasArea(feature: GeoFeature) {

@@ -33,6 +33,7 @@ import {
   getFeatureTypeLabel,
   useSelectionStore,
 } from '../../selection';
+import { signLetteringClass } from '../common/signLettering';
 import './browse.css';
 import {
   deriveDefaultIncludedTypes,
@@ -496,7 +497,7 @@ export function BrowseScreen({
 
       <aside className="hud-panel geo-browse-panel" aria-label="게임 설정">
         <header className="geo-browse-panel-head">
-          <h1 data-testid="selected-country-name">{selectedName}</h1>
+          <h1 className={signLetteringClass(selectedName)} data-testid="selected-country-name">{selectedName}</h1>
           {selectedSubtitle && <p className="selected-continent-name">{selectedSubtitle}</p>}
         </header>
 
@@ -534,7 +535,7 @@ export function BrowseScreen({
                 disabled={!selectedCountry || cityCountForSelection === 0}
                 data-testid="quick-start-cities"
               >
-                <strong>도시 탐험</strong><small>{!selectedCountry ? '나라를 먼저 선택' : cityCountForSelection === 0 ? '도시 정보 없음' : `${formatCount(cityCountForSelection)}곳 중 10문제`}</small>
+                <strong>도시 탐험</strong><small>{!selectedCountry ? '나라를 먼저 선택' : cityCountForSelection === 0 ? '도시 정보 없음' : `${formatCount(cityCountForSelection)}곳 중 ${Math.min(10, cityCountForSelection)}문제`}</small>
               </button>
             </div>
           </section>

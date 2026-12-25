@@ -3,6 +3,7 @@ import type { LeaderboardEntry, LeaderboardRepository } from '../../leaderboard'
 import { getAnswerPolicyLabel, getTypingLanguageLabel, type UiLocale } from '../../language';
 import { useGameStore } from '../../game/store/gameStore';
 import { LeaderboardTable } from '../common/LeaderboardTable';
+import { signLetteringClass } from '../common/signLettering';
 import '../../styles/result.css';
 
 type ResultScreenProps = {
@@ -172,7 +173,7 @@ export function ResultScreen({ repository }: ResultScreenProps) {
                   <li key={result.featureId} className={`review-row review-${result.result}${result.missReason === 'skipped' ? ' review-skipped' : ''}`}>
                     <span className="review-index">{index + 1}</span>
                     <div className="review-place">
-                      <strong>{featureName}</strong>
+                      <strong className={signLetteringClass(featureName)}>{featureName}</strong>
                       {answer !== featureName && <span>{copy.answer}: {answer}</span>}
                     </div>
                     <div className="review-metrics">

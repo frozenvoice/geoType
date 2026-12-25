@@ -85,8 +85,13 @@ describe('countries with far-away parts', () => {
   const box = (west: number, south: number, east: number, north: number): [number, number][][] => [[
     [west, south], [east, south], [east, north], [west, north], [west, south],
   ]];
-  const boundsOf = (coordinates: [number, number][][][], bbox: [number, number, number, number]) => {
-    const plan = createFeatureCameraPlan(feature('country', { type: 'MultiPolygon', coordinates }, bbox), 'question', mobile);
+  const boundsOf = (
+    coordinates: [number, number][][][],
+    bbox: [number, number, number, number],
+    centroid: [number, number],
+  ) => {
+    const country = { ...feature('country', { type: 'MultiPolygon', coordinates }, bbox), centroid };
+    const plan = createFeatureCameraPlan(country, 'question', mobile);
     if (plan.method !== 'fitBounds') throw new Error('expected fitBounds');
     return plan.bounds;
   };
@@ -95,6 +100,7 @@ describe('countries with far-away parts', () => {
     const [, south, , north] = boundsOf(
       [box(5, 58, 31, 71), box(11, 76, 28, 81), box(3, -54.5, 3.5, -54)],
       [3, -54.5, 31, 81],
+      [15, 65],
     );
     expect(south).toBeGreaterThan(50);
     expect(north).toBeGreaterThan(80);
@@ -104,6 +110,7 @@ describe('countries with far-away parts', () => {
     const [, , east, north] = boundsOf(
       [box(57.3, -20.5, 57.8, -20), box(63.3, -19.8, 63.4, -19.7), box(56.5, -10.5, 56.6, -10.4)],
       [56.5, -20.5, 63.4, -10.4],
+      [57.5, -20.3],
     );
     expect(north).toBeLessThan(-18);
     expect(east).toBeLessThan(59);
@@ -113,9 +120,19 @@ describe('countries with far-away parts', () => {
     const [west, , east] = boundsOf(
       [box(172, 0, 173, 1), box(-158, 1, -157, 2), box(-172, -4, -171, -3)],
       [-172, -4, 173, 2],
+      [-172, 0],
     );
     expect(west).toBeLessThan(172);
     expect(east).toBeGreaterThan(203);
+  });
+
+  it('keeps the marker position in frame even when it lies off the main part', () => {
+    const [, , east] = boundsOf(
+      [box(-38, -55, -36, -54), box(-27, -59, -26.8, -58.8)],
+      [-38, -59, -26.8, -54],
+      [-31, -55.7],
+    );
+    expect(east).toBeGreaterThan(-31);
   });
 });
 

@@ -13,6 +13,7 @@ import { selectCurrentFeature, useGameStore } from '../../game/store/gameStore';
 import type { TypingLanguage, UiLocale } from '../../language';
 import { getFeatureTypeLabel } from '../../selection';
 import { Modal } from '../common/Modal';
+import { signLetteringClass } from '../common/signLettering';
 import '../../styles/game.css';
 
 type GameScreenProps = {
@@ -389,7 +390,7 @@ export function GameScreen({ audio }: GameScreenProps) {
           </div>
           <div className="hint-block">
             <span className="hint-label" id="typing-title">{getFeatureTypeLabel(current.featureType, current.countryCode)}{currentHints > 0 && ` (${copy.hints} ${currentHints})`}</span>
-            <div className="hint-mask" data-testid="hint-mask" aria-label={`${copy.hints} ${mask.map((item) => item.visible ? item.segment : copy.blank).join(' ')}`}>
+            <div className={`hint-mask ${signLetteringClass(answerName) ?? ''}`} data-testid="hint-mask" aria-label={`${copy.hints} ${mask.map((item) => item.visible ? item.segment : copy.blank).join(' ')}`}>
               {mask.map((item, index) => (
                 <span key={`${item.segment}-${index}`} className={item.fixed ? 'is-fixed' : item.visible ? 'is-visible' : ''}>{item.visible ? item.segment : '_'}</span>
               ))}
@@ -402,6 +403,7 @@ export function GameScreen({ audio }: GameScreenProps) {
           <span className="sr-only">{copy.targetInput}</span>
           <input
             ref={inputRef}
+            className={signLetteringClass(input)}
             value={input}
             disabled={phase !== 'ready' && phase !== 'playing'}
             onInput={onInput}
@@ -452,7 +454,7 @@ export function GameScreen({ audio }: GameScreenProps) {
 
         {isResolving && (
           <div className={`verdict verdict-${phase === 'resolving-correct' ? 'correct' : 'miss'}`}>
-            <div role="status"><small>{phase === 'resolving-correct' ? copy.correctVerdict : missVerdict}</small><strong className={answerLength > 9 ? 'is-long' : undefined}>{answerName}</strong></div>
+            <div role="status"><small>{phase === 'resolving-correct' ? copy.correctVerdict : missVerdict}</small><strong className={`${answerLength > 9 ? 'is-long ' : ''}${signLetteringClass(answerName) ?? ''}`}>{answerName}</strong></div>
             {phase === 'resolving-miss' && (
               <button type="button" className="text-button verdict-continue" onClick={() => advanceQuestion()}>
                 {currentIndex >= total - 1 ? copy.showResult : copy.next} ↵
